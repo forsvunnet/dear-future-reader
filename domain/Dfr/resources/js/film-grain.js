@@ -16,7 +16,7 @@
 // The canvas draws white. In light mode CSS inverts it, so the specks are dark.
 //
 // A second canvas draws fine grey grain over all the page. CSS mixes it with
-// mix-blend-mode: overlay. Grey at the middle leaves a pixel as it is, so the
+// mix-blend-mode: soft-light. Grey at the middle leaves a pixel as it is, so the
 // grain makes each pixel below a bit lighter or darker: text, images, icons
 // and backgrounds alike.
 
@@ -87,7 +87,7 @@ function noiseTile(size) {
     return tile;
 }
 
-// A tile of grey grain around the middle grey, which overlay leaves as it is.
+// A tile of grey grain around the middle grey, which soft-light leaves as it is.
 function greyTile(size) {
     const tile = document.createElement('canvas');
     tile.width = size;
@@ -302,7 +302,7 @@ function draw() {
 
     // A faint glow on the content.
     ctx.imageSmoothingEnabled = true;
-    ctx.globalAlpha = 0.08;
+    ctx.globalAlpha = 0.05;
     ctx.drawImage(light, 0, 0, canvas.width, canvas.height);
 
     // The grain, cut to the light. A new random offset each time, so the grain changes.
@@ -315,7 +315,7 @@ function draw() {
     grainCtx.restore();
     grainCtx.globalCompositeOperation = 'destination-in';
     grainCtx.drawImage(light, 0, 0, grain.width, grain.height);
-    ctx.globalAlpha = 0.8;
+    ctx.globalAlpha = 0.45;
     ctx.drawImage(grain, 0, 0);
 
     // The specks: a random place keeps its speck only as often as the light there allows.

@@ -515,9 +515,9 @@
 }
 
 /*
-  The fine grain from film-grain.js, below the specks. Overlay mixes the grey
-  grain with every pixel below, so the grain acts on all the page. The opacity
-  sets the strength.
+  The fine grain from film-grain.js, below the specks. Soft-light mixes the
+  grey grain with every pixel below, so the grain acts on all the page. It is
+  gentler than overlay. The opacity sets the strength.
 */
 .dfr-grain {
     position: fixed;
@@ -526,8 +526,8 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-    mix-blend-mode: overlay;
-    opacity: 0.35;
+    mix-blend-mode: soft-light;
+    opacity: 0.45;
 }
 
 /* The grain is drawn new on each scroll, and that is motion. */
