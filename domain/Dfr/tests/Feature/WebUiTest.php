@@ -6,6 +6,7 @@ use Domain\Dfr\Actions\ReadSessionTitleFromClaudeCode;
 use Domain\Dfr\Contracts\FindLines;
 use Domain\Dfr\Contracts\OpenFolder;
 use Domain\Dfr\Contracts\ReadSessionTitle;
+use Domain\Dfr\Contracts\RevealFile;
 use Domain\Dfr\Livewire\ThingList;
 use Domain\Dfr\Livewire\ThingPage;
 use Domain\Dfr\ValueObjects\ThingsRoot;
@@ -175,6 +176,187 @@ it('opens only the context files of the thing', function (string $fileName) {
         ->assertSet('editing', null)
         ->assertSet('content', '');
 })->with(['.thing.json', '../../.bashrc', 'missing.md']);
+
+it('does not open a file larger than 1 MB in the editor', function () {
+    $id = $this->init();
+    file_put_contents($this->thingFolder($id).'/big.csv', str_repeat("A line\n", 200_000));
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertDontSee('edit(&quot;big.csv&quot;)', false)
+        ->call('edit', 'big.csv')
+        ->assertSet('editing', null)
+        ->assertSet('content', '');
+});
+
+it('does not show or open a file of a type that the Web UI does not know', function () {
+    $id = $this->init();
+    file_put_contents($this->thingFolder($id).'/report.bin', "\x00\x01 the-bytes");
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertSee(['report.bin', 'The Web UI does not show this type of file.'])
+        ->assertDontSee('the-bytes')
+        ->assertDontSee('edit(&quot;report.bin&quot;)', false)
+        ->call('edit', 'report.bin')
+        ->assertSet('editing', null)
+        ->assertSet('content', '');
+});
+
+it('shows a TSV file as a table and gives it to the copy buttons as CSV or TSV', function () {
+    $id = $this->init();
+    file_put_contents($this->thingFolder($id).'/data.tsv', "Name\tNote\na, b\tc\n");
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertSee(['<th>Name</th>', '<td>a, b</td>'], false)
+        ->call('fileText', 'data.tsv', 'csv')->assertReturned("Name,Note\n\"a, b\",c\n")
+        ->call('fileText', 'data.tsv', 'tsv')->assertReturned("Name\tNote\na, b\tc\n");
+});
+
+it('shows the first sheet of an XLSX file as a table, and does not open it in the editor', function () {
+    $id = $this->init();
+    // B2 is empty, so the reader must place C2 by its column. Row 3 has no cells, so it is skipped.
+    $this->writeXlsx($this->thingFolder($id).'/report.xlsx', implode('', [
+        '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="inlineStr"><is><t>Paid</t></is></c></row>',
+        '<row r="2"><c r="A2" t="s"><v>2</v></c><c r="C2" t="b"><v>1</v></c></row>',
+        '<row r="4"><c r="A4"><v>12.5</v></c><c r="B4" t="str"><v>&lt;b&gt;x&lt;/b&gt;</v></c></row>',
+    ]), ['Name', 'Amount', 'Ann']);
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertSee(['<th>Name</th><th>Amount</th><th>Paid</th>', '<td>Ann</td><td></td><td>TRUE</td>', '<td>12.5</td><td>&lt;b&gt;x&lt;/b&gt;</td></tr>'], false)
+        ->assertDontSee('second-sheet')
+        ->assertDontSee('edit(&quot;report.xlsx&quot;)', false)
+        ->call('fileText', 'report.xlsx', 'csv')->assertReturned("Name,Amount,Paid\nAnn,,TRUE\n12.5,<b>x</b>\n")
+        ->call('edit', 'report.xlsx')
+        ->assertSet('editing', null);
+});
+
+it('shows a broken XLSX file as a message', function () {
+    $id = $this->init();
+    file_put_contents($this->thingFolder($id).'/report.xlsx', 'not a zip');
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertSee('The Web UI cannot read this file.');
+});
+
+it('shows a text file as plain text in a code block', function () {
+    $id = $this->init();
+    file_put_contents($this->thingFolder($id).'/notes.txt', "# not a heading\n<b>x</b>\n");
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertSee("<pre><code># not a heading\n&lt;b&gt;x&lt;/b&gt;\n</code></pre>", false)
+        ->assertDontSee('x-highlight', false);
+});
+
+it('gives an SQL or a Python file to Shiki to color', function (string $fileName, string $language) {
+    $id = $this->init();
+    file_put_contents($this->thingFolder($id)."/$fileName", "select 1 < 2 -- x\n");
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertSee(['x-highlight', "data-lang=\"$language\"", "<code class=\"language-$language\">select 1 &lt; 2 -- x\n</code>"], false);
+})->with([['query.sql', 'sql'], ['set_images.py', 'python']]);
+
+it('shows a large CSV file one page at a time', function () {
+    $id = $this->init();
+    $rows = array_map(fn (int $row) => "row-$row", range(1, 450));
+    file_put_contents($this->thingFolder($id).'/data.csv', "Name\n".implode("\n", $rows)."\n");
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertSee(['Rows 1–50', 'row-50', '450 rows'])
+        ->assertDontSee('row-51')
+        ->call('showTablePage', 'data.csv', 9)
+        ->assertSee(['Rows 401–450', 'row-450'])
+        ->assertDontSee('row-400');
+});
+
+it('lets the person pick the number of rows on a page, and keeps the first row of the page in view', function () {
+    $id = $this->init();
+    $rows = array_map(fn (int $row) => "row-$row", range(1, 450));
+    file_put_contents($this->thingFolder($id).'/data.csv', "Name\n".implode("\n", $rows)."\n");
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->call('showTablePage', 'data.csv', 6)
+        ->assertSee('Rows 251–300')
+        ->call('setTablePageSize', 'data.csv', '200')
+        ->assertSee(['Rows 201–400', 'row-400'])
+        ->assertDontSee('row-401')
+        ->call('setTablePageSize', 'data.csv', '7')
+        ->assertSee('Rows 201–400')
+        ->call('setTablePageSize', '../other.csv', '200')
+        ->assertSet('tablePageSizes', ['data.csv' => 200]);
+});
+
+it('shows the number of rows below the head row of a table file', function () {
+    $id = $this->init();
+    file_put_contents($this->thingFolder($id).'/one.csv', "Name\nAnn\n");
+    file_put_contents($this->thingFolder($id).'/two.tsv', "Name\nAnn\nBo\n");
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertSee(['1 row', '2 rows']);
+});
+
+it('shows a table file in Finder, but only a table file of the thing', function () {
+    $id = $this->init();
+    file_put_contents($this->thingFolder($id).'/data.csv', "Name\nAnn\n");
+    file_put_contents($this->thingFolder($id).'/notes.md', "# Notes\n");
+    $revealed = [];
+    $this->app->instance(RevealFile::class, new class($revealed) implements RevealFile
+    {
+        /** @param  list<string>  $revealed */
+        public function __construct(private array &$revealed) {}
+
+        public function __invoke(string $path): void
+        {
+            $this->revealed[] = $path;
+        }
+    });
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertSeeHtml('wire:click="revealFile(\'data.csv\')"')
+        ->assertDontSeeHtml('revealFile(\'notes.md\')')
+        ->call('revealFile', 'data.csv')
+        ->call('revealFile', '../other.csv')
+        ->call('revealFile', 'notes.md');
+
+    expect($revealed)->toBe([$this->thingFolder($id).'/data.csv']);
+});
+
+it('lets each file fold shut, and keeps a folded file shut when the page updates or opens again', function () {
+    $id = $this->init();
+    file_put_contents($this->thingFolder($id).'/notes.md', "# Notes\n");
+    file_put_contents($this->thingFolder($id).'/plan.md', "# Plan\n");
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertSeeHtml('<details open wire:ignore.self x-on:toggle="if ($el.open === $wire.foldedFiles.includes(\'notes.md\')) $wire.foldFile(\'notes.md\', ! $el.open)">')
+        ->assertSeeHtml('<summary')
+        ->call('foldFile', 'notes.md', true)
+        ->call('foldFile', '../other.md', true)
+        ->assertSet('foldedFiles', ['notes.md']);
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->assertSet('foldedFiles', ['notes.md'])
+        ->assertSeeHtml('<details  wire:ignore.self x-on:toggle="if ($el.open === $wire.foldedFiles.includes(\'notes.md\'))')
+        ->assertSeeHtml('<details open wire:ignore.self x-on:toggle="if ($el.open === $wire.foldedFiles.includes(\'plan.md\'))')
+        ->call('foldFile', 'notes.md', false)
+        ->assertSet('foldedFiles', []);
+});
+
+it('gives the full CSV file as CSV or TSV to the copy buttons', function () {
+    $id = $this->init();
+    file_put_contents($this->thingFolder($id).'/data.csv', "Name,Note\n\"a, b\",c\n");
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->call('fileText', 'data.csv', 'csv')->assertReturned("Name,Note\n\"a, b\",c\n")
+        ->call('fileText', 'data.csv', 'tsv')->assertReturned("Name\tNote\na, b\tc\n")
+        ->call('fileText', '../other.csv', 'csv')->assertReturned('')
+        ->call('fileText', '.thing.json', 'csv')->assertReturned('');
+});
+
+it('keeps no page for a file that is not a context file of the thing', function () {
+    $id = $this->init();
+
+    Livewire::test(ThingPage::class, ['id' => $id])
+        ->call('showTablePage', '../other.csv', 2)
+        ->assertSet('tablePages', []);
+});
 
 it('gives each todo item a checkbox that ticks the line of the item', function () {
     $id = $this->init();

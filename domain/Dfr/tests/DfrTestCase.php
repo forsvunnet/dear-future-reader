@@ -85,4 +85,27 @@ abstract class DfrTestCase extends TestCase
     {
         return trim((new Process(['git', 'rev-parse', 'HEAD'], $folder))->mustRun()->getOutput());
     }
+
+    /**
+     * Writes a small XLSX file. The first sheet of the workbook is sheet2.xml, so a reader must follow the workbook.
+     * sheet1.xml is the second sheet and holds the text "second-sheet".
+     *
+     * @param  string  $sheetData  The XML inside <sheetData> of the first sheet.
+     * @param  list<string>  $sharedStrings
+     */
+    public function writeXlsx(string $path, string $sheetData, array $sharedStrings = []): void
+    {
+        $main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+        $relations = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+        $strings = implode('', array_map(fn (string $text) => '<si><t>'.htmlspecialchars($text).'</t></si>', $sharedStrings));
+
+        $zip = new \ZipArchive;
+        $zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+        $zip->addFromString('xl/workbook.xml', "<workbook xmlns=\"$main\" xmlns:r=\"$relations\"><sheets><sheet name=\"First\" sheetId=\"1\" r:id=\"rId7\"/><sheet name=\"Second\" sheetId=\"2\" r:id=\"rId1\"/></sheets></workbook>");
+        $zip->addFromString('xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId7" Type="worksheet" Target="worksheets/sheet2.xml"/></Relationships>');
+        $zip->addFromString('xl/sharedStrings.xml', "<sst xmlns=\"$main\">$strings</sst>");
+        $zip->addFromString('xl/worksheets/sheet2.xml', "<worksheet xmlns=\"$main\"><sheetData>$sheetData</sheetData></worksheet>");
+        $zip->addFromString('xl/worksheets/sheet1.xml', "<worksheet xmlns=\"$main\"><sheetData><row r=\"1\"><c r=\"A1\" t=\"inlineStr\"><is><t>second-sheet</t></is></c></row></sheetData></worksheet>");
+        $zip->close();
+    }
 }

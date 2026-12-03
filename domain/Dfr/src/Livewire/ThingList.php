@@ -11,6 +11,7 @@ use Domain\Dfr\Actions\SearchThings;
 use Domain\Dfr\Actions\SortAsTree;
 use Domain\Dfr\Actions\SortByRecentActivity;
 use Domain\Dfr\Actions\ThingProjects;
+use Domain\Dfr\Actions\ThingStars;
 use Domain\Dfr\Data\Thing;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -56,7 +57,7 @@ class ThingList extends Component
         session()->forget('dfr.project');
     }
 
-    public function render(ListThings $listThings, LastActive $lastActive, SortByRecentActivity $sortByRecentActivity, SortAsTree $sortAsTree, ThingProjects $thingProjects, ProjectsByRecentActivity $projectsByRecentActivity, SearchThings $searchThings): View
+    public function render(ListThings $listThings, LastActive $lastActive, SortByRecentActivity $sortByRecentActivity, SortAsTree $sortAsTree, ThingProjects $thingProjects, ProjectsByRecentActivity $projectsByRecentActivity, SearchThings $searchThings, ThingStars $thingStars): View
     {
         if (trim($this->search) !== '') {
             // The session keeps the search text, so a failed search must not break every page.
@@ -95,6 +96,9 @@ class ThingList extends Component
 
         $project = session('dfr.project');
 
+        // The stars compare all things, so the selected project does not change them.
+        $stars = $thingStars($things);
+
         if ($project !== null) {
             $things = array_values(array_filter($things, fn (Thing $thing) => in_array($project, $paths[$thing->id], true)));
         }
@@ -104,6 +108,7 @@ class ThingList extends Component
             'project' => $project,
             'rows' => $sortAsTree($sortByRecentActivity($things, $times)),
             'times' => $times,
+            'stars' => $stars,
             'projects' => array_map(fn (array $list) => array_map(basename(...), $list), $paths),
         ]);
     }

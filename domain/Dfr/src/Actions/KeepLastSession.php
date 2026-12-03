@@ -13,7 +13,7 @@ class KeepLastSession
         private FindSessionLines $findSessionLines,
     ) {}
 
-    public function __invoke(string $content, string $id): string
+    public function __invoke(string $content): string
     {
         $offsets = ($this->findSessionLines)($content);
 
@@ -25,6 +25,6 @@ class KeepLastSession
         $leftOut = count($offsets) - 1;
         $sessions = $leftOut === 1 ? 'session' : 'sessions';
 
-        return "($leftOut older $sessions left out. Run `dfr $id read work.log` to see all.)\n".substr($content, $start);
+        return "($leftOut older $sessions left out.)\n".substr($content, $start);
     }
 }

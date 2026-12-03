@@ -3,7 +3,10 @@
 // A canvas fixed to the screen draws grain and specks that gather on the
 // content: each line of text, each border line and each coloured background.
 // On each scroll and each change of the page, the script reads where these
-// are on screen, from the layout, and draws the grain new.
+// are on screen, from the layout, and draws the grain new. The layout also
+// gives a place to content that does not show, like the content of a closed
+// details element or text that a box cuts off. So the script skips each element
+// that checkVisibility calls hidden, and cuts each shape to the boxes that clip it.
 //
 // The light map holds how much grain each place gets. A thing on the page adds
 // as much as it stands out from the page background. A blur spreads the map,
@@ -130,8 +133,8 @@ function look(element) {
         const borders = ['Top', 'Right', 'Bottom', 'Left'].map((side) =>
             style[`border${side}Style`] === 'none' ? 0 : parseFloat(style[`border${side}Width`]));
         looks.set(element, {
-            hidden: style.visibility === 'hidden' || style.opacity === '0',
             contents: style.display === 'contents',
+            clips: style.overflowX !== 'visible' || style.overflowY !== 'visible',
             text: contrast(style.color),
             fill: contrast(style.backgroundColor) * 0.5,
             borders,
@@ -141,43 +144,57 @@ function look(element) {
     return looks.get(element);
 }
 
-function onScreen(r) {
-    return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+// The part of a rectangle inside the clip, or null when no part is inside.
+function cut(r, clip) {
+    const left = Math.max(r.left, clip.left);
+    const top = Math.max(r.top, clip.top);
+    const right = Math.min(r.right, clip.right);
+    const bottom = Math.min(r.bottom, clip.bottom);
+    return right > left && bottom > top ? { left, top, right, bottom } : null;
 }
 
-function shape(x, y, w, h, level) {
+function shape(clip, x, y, w, h, level) {
+    const r = cut({ left: x, top: y, right: x + w, bottom: y + h }, clip);
+    if (r === null) {
+        return;
+    }
     shapesCtx.globalAlpha = Math.min(1, level);
-    shapesCtx.fillRect(x, y, w, h);
+    shapesCtx.fillRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
 }
 
 // Draws the text, the borders and the backgrounds of an element and its children.
-// ponytail: an element off screen is skipped with its children. A child that
-// sits outside its parent, for example with position: absolute, can be missed.
-function drawElement(element) {
+// The clip is the part of the screen where the element can show.
+// ponytail: an element outside the clip is skipped with its children. A child
+// with position: absolute can sit outside its parent, or show outside a box
+// that clips, so it can be missed or cut wrongly.
+function drawElement(element, clip) {
     if (element === canvas || element === overlay || element instanceof SVGElement) {
         return;
     }
     const l = look(element);
-    if (l.hidden) {
+    // An element with display: contents has no box, so checkVisibility calls it hidden.
+    if (!l.contents && !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
         return;
     }
     const r = element.getBoundingClientRect();
-    if (!l.contents && (r.width === 0 || r.height === 0 || !onScreen(r))) {
+    if (!l.contents && (r.width === 0 || r.height === 0 || cut(r, clip) === null)) {
         return;
     }
 
     if (l.fill > 0) {
-        shape(r.left, r.top, r.width, r.height, l.fill);
+        shape(clip, r.left, r.top, r.width, r.height, l.fill);
     }
     const [top, right, bottom, left] = l.borders;
-    if (top) shape(r.left, r.top, r.width, top, l.line);
-    if (right) shape(r.right - right, r.top, right, r.height, l.line);
-    if (bottom) shape(r.left, r.bottom - bottom, r.width, bottom, l.line);
-    if (left) shape(r.left, r.top, left, r.height, l.line);
+    if (top) shape(clip, r.left, r.top, r.width, top, l.line);
+    if (right) shape(clip, r.right - right, r.top, right, r.height, l.line);
+    if (bottom) shape(clip, r.left, r.bottom - bottom, r.width, bottom, l.line);
+    if (left) shape(clip, r.left, r.top, left, r.height, l.line);
 
+    // A box with overflow other than visible cuts off its children at its edges.
+    const inner = l.clips && !l.contents ? cut(r, clip) : clip;
     for (const child of element.childNodes) {
         if (child.nodeType === Node.ELEMENT_NODE) {
-            drawElement(child);
+            drawElement(child, inner);
             continue;
         }
         if (child.nodeType !== Node.TEXT_NODE || l.text === 0 || child.data.trim() === '') {
@@ -185,11 +202,8 @@ function drawElement(element) {
         }
         range.selectNodeContents(child);
         for (const line of range.getClientRects()) {
-            if (!onScreen(line)) {
-                continue;
-            }
             // A line box is taller than the letters, so keep the middle of it.
-            shape(line.left, line.top + line.height * 0.2, line.width, line.height * 0.6, l.text);
+            shape(inner, line.left, line.top + line.height * 0.2, line.width, line.height * 0.6, l.text);
         }
     }
 }
@@ -230,7 +244,7 @@ function drawLight(w, h) {
     shapesCtx.setTransform(1 / CELL, 0, 0, 1 / CELL, 0, 0);
     shapesCtx.fillStyle = '#fff';
     shapesCtx.globalCompositeOperation = 'lighter';
-    drawElement(document.body);
+    drawElement(document.body, { left: 0, top: 0, right: innerWidth, bottom: innerHeight });
 
     // A tight blur for the letters, and a wide, faint one for the bleed around them.
     lightCtx.clearRect(0, 0, w, h);
@@ -349,7 +363,8 @@ function onModeChange() {
 }
 
 // Livewire changes the page in place. A new class can give an element a new
-// colour, so the kept styles are old.
+// colour, so the kept styles are old. A details element that folds open or
+// shut changes only its open attribute.
 function onPageChange() {
     looks = new WeakMap();
     queue();
@@ -364,6 +379,6 @@ new MutationObserver(onPageChange).observe(document.body, {
     subtree: true,
     characterData: true,
     attributes: true,
-    attributeFilter: ['class', 'style'],
+    attributeFilter: ['class', 'style', 'open'],
 });
 queue();

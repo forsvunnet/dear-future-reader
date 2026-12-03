@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Dfr\Commands;
 
+use Domain\Dfr\Actions\CompactFile;
 use Domain\Dfr\Actions\EncodeJson;
-use Domain\Dfr\Actions\KeepLastSession;
 use Domain\Dfr\Actions\OrderedFiles;
 use Domain\Dfr\Actions\RunOnThing;
 use Domain\Dfr\Actions\SplitFrontmatter;
@@ -29,7 +29,7 @@ class ReadAllCommand extends Command
         private SplitFrontmatter $splitFrontmatter,
         private EncodeJson $encodeJson,
         private ThingProjects $thingProjects,
-        private KeepLastSession $keepLastSession,
+        private CompactFile $compactFile,
     ) {
         parent::__construct();
     }
@@ -40,6 +40,7 @@ class ReadAllCommand extends Command
             $onlyFrontmatter = $this->option('fm') || $this->option('frontmatter');
             $sections = [];
             $files = [];
+            $anyCompacted = false;
 
             foreach (($this->orderedFiles)($thing) as $fileName) {
                 $content = (string) file_get_contents("$thing->folder/$fileName");
@@ -49,18 +50,19 @@ class ReadAllCommand extends Command
                     ? ['file' => $fileName, 'frontmatter' => $document->frontmatter]
                     : ['file' => $fileName, 'frontmatter' => $document->frontmatter, 'body' => $document->body];
 
+                $header = $fileName;
+
                 if ($onlyFrontmatter) {
                     $content = $document->frontmatter ?? '';
-                } elseif ($fileName === 'work.log') {
-                    $content = ($this->keepLastSession)($content, $thing->id);
-                } elseif (strlen($content) > 20 * 1024) {
-                    // A large file, like a data export, would fill the context of the reader.
-                    $kilobytes = round(strlen($content) / 1024);
-                    $content = "($kilobytes KB, left out. Run `dfr $thing->id read $fileName` to see it.)";
+                } else {
+                    $compacted = ($this->compactFile)($thing, $fileName);
+                    $content = $compacted->text;
+                    $header .= $compacted->compacted ? ' (compacted)' : '';
+                    $anyCompacted = $anyCompacted || $compacted->compacted;
                 }
 
                 // The "==> name <==" header is the same as the header of `head` and `tail` with many files.
-                $sections[] = "==> $fileName <==\n".($content === '' ? '' : rtrim($content, "\n")."\n");
+                $sections[] = "==> $header <==\n".($content === '' ? '' : rtrim($content, "\n")."\n");
             }
 
             if ($this->option('json')) {
@@ -73,6 +75,11 @@ class ReadAllCommand extends Command
 
             if ($projects !== []) {
                 $this->output->write('Projects: '.implode(', ', $projects)."\n\n", false, OutputInterface::OUTPUT_RAW);
+            }
+
+            if ($anyCompacted) {
+                // One note for all cut files, so the instruction does not repeat for each file.
+                $this->output->write("(compacted) marks a cut file. Run `dfr $thing->id read FILE` to see all of it.\n\n", false, OutputInterface::OUTPUT_RAW);
             }
 
             $this->output->write(implode("\n", $sections), false, OutputInterface::OUTPUT_RAW);

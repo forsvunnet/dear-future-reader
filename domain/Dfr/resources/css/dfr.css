@@ -107,6 +107,21 @@
     border-left-color: var(--dfr-fill);
 }
 
+/* The hotness of a thing. The filled stars lie on top of the empty stars, and their width cuts them. */
+.dfr-stars {
+    position: relative;
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--dfr-line);
+}
+
+.dfr-stars-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    overflow: hidden;
+    color: var(--dfr-text);
+}
+
 /* The file or files that changed last have a line on the left, like the current thing in the sidebar. */
 .dfr-body .dfr-changed-last {
     border-left: 2px solid var(--dfr-fill);
@@ -366,6 +381,32 @@
 /* Text keeps a line length that is easy to read. A table uses the full width. */
 .dfr-markdown > :not(.dfr-table) {
     max-width: 100ch;
+}
+
+/* The row count and the buttons of a file, at the top right. They stay in view when the file is folded shut. */
+.dfr-file-actions {
+    float: right;
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+}
+
+.dfr-file summary {
+    cursor: pointer;
+}
+
+.dfr-file details[open] > summary {
+    border-bottom: 1px solid var(--dfr-line);
+}
+
+/* The content of an open file starts below the row count and the buttons. */
+.dfr-file details > :not(summary) {
+    clear: both;
+}
+
+/* A folded file does not show the editor, so it does not show the Edit button. */
+.dfr-file:has(> details:not([open])) .dfr-edit-button {
+    display: none;
 }
 
 /* The buttons that copy a table, above the table. */

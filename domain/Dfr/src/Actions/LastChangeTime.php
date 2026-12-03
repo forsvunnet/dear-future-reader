@@ -13,6 +13,7 @@ class LastChangeTime
 {
     public function __construct(
         private ReadLog $readLog,
+        private IsReadCommand $isReadCommand,
     ) {}
 
     /**
@@ -20,12 +21,10 @@ class LastChangeTime
      */
     public function __invoke(Thing $thing, string $session): ?string
     {
-        // These commands only show data, so they do not count as a change.
-        $readCommands = ['read', 'read:all', 'files', 'log', 'todo next'];
         $last = null;
 
         foreach (($this->readLog)($thing) as $entry) {
-            if ($entry->session === $session && $entry->exitCode === 0 && ! in_array($entry->command, $readCommands, true)) {
+            if ($entry->session === $session && $entry->exitCode === 0 && ! ($this->isReadCommand)($entry->command)) {
                 $last = $entry->time;
             }
         }

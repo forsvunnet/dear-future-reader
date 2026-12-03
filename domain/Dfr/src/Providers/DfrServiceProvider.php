@@ -14,6 +14,7 @@ use Domain\Dfr\Actions\OpenFolderInFinder;
 use Domain\Dfr\Actions\ReadGitCommitChangesWithGit;
 use Domain\Dfr\Actions\ReadGitCommitHeaderWithGit;
 use Domain\Dfr\Actions\ReadSessionTitleFromClaudeCode;
+use Domain\Dfr\Actions\RevealFileInFinder;
 use Domain\Dfr\Actions\SearchByMeaningWithQmd;
 use Domain\Dfr\Commands\FilesArchiveCommand;
 use Domain\Dfr\Commands\FilesCommand;
@@ -54,6 +55,7 @@ use Domain\Dfr\Contracts\OpenFolder;
 use Domain\Dfr\Contracts\ReadGitCommitChanges;
 use Domain\Dfr\Contracts\ReadGitCommitHeader;
 use Domain\Dfr\Contracts\ReadSessionTitle;
+use Domain\Dfr\Contracts\RevealFile;
 use Domain\Dfr\Contracts\SearchByMeaning;
 use Domain\Dfr\ValueObjects\Qmd;
 use Domain\Dfr\ValueObjects\QmdEmbedFiles;
@@ -71,6 +73,7 @@ class DfrServiceProvider extends ServiceProvider
         $this->app->bind(ReadGitCommitHeader::class, ReadGitCommitHeaderWithGit::class);
         $this->app->bind(ReadGitCommitChanges::class, ReadGitCommitChangesWithGit::class);
         $this->app->bind(OpenFolder::class, OpenFolderInFinder::class);
+        $this->app->bind(RevealFile::class, RevealFileInFinder::class);
         $this->app->bind(FindTool::class, fn () => new FindTool((string) getenv('HOME')));
         $this->app->bind(FindLines::class, function () {
             $rg = $this->app->make(FindTool::class)('rg');

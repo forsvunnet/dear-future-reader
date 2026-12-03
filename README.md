@@ -100,9 +100,15 @@ dfr $ID read:all --fm     # Show only the frontmatter of each file. Also --front
 
 When the thing has projects, `read:all` starts with a line like `Projects: /path/one, /path/two` and a blank line. `read:all --json` does not show the projects.
 
-`read:all` shows only the last session of `work.log`, the part from the last session line. A note at the top says how many sessions it left out. `read work.log` shows all of it.
+`read:all` cuts long files, so that they do not fill the context of the reader:
 
-`read:all` leaves out each other file larger than 20 KB, like a data export. It shows the size and the `read` command for the file. `read:all --json` shows all files in full.
+- `work.log`: only the last session, the part from the last session line. A note says how many sessions it left out. A last session longer than 60 lines gets the same cut as a Markdown file.
+- A table file (`.csv`, `.tsv`, `.xlsx`): the first 5 rows as CSV. A note gives the number of rows.
+- Each other `.log` file: the last 5 lines. A note gives the number of lines.
+- A Markdown file longer than 60 lines: the first 30 lines, a line that says how many lines it left out, and the last 30 lines.
+- Each file that is still larger than 20 KB, like a data export: only the size.
+
+The header of a cut file ends with `(compacted)`, like `==> notes.md (compacted) <==`. When `read:all` cuts a file, the output starts with one line that gives the `read` command. `read FILE` shows all of a file. `read:all --json` shows all files in full.
 
 ### Write
 
@@ -233,6 +239,7 @@ php artisan serve
 Then open http://localhost:8000. Run `npm run build` first if `public/build/` does not exist.
 
 - The sidebar lists the things as a tree, with the ID, the name and the time of the last command. The most recently active thing is first. A parent moves up when one of its children is active. The sidebar updates every 30 seconds.
+- Each thing in the sidebar shows its hotness as 0 to 4 stars. The hottest of all things has 4 stars. The hotness comes from the recent commands, the recent and active sessions and the Markdown files. See `ThingHeat`.
 - The sidebar shows the folder names of the projects of each thing.
 - The search box at the top of the sidebar finds things in all projects, the same as `dfr search`. The results show the first lines that match in each thing. The search text stays when you open a result.
 - Under the search results, **Search with QMD** searches the things by meaning. It takes about ten seconds, so it runs only when you click it. Each result shows a score from 0 to 1 for how well it fits. The button shows only when `qmd` is installed.
@@ -243,7 +250,14 @@ Then open http://localhost:8000. Run `npm run build` first if `public/build/` do
 
 The things have their own QMD index, `dfr`. Your default QMD index stays as it is. Archived files are not in the index.
 - The page of a thing shows the full paths of its projects.
-- The page of a thing shows its context files in order. The body shows as Markdown, and the frontmatter as YAML. Archived files do not show.
+- The page of a thing shows its context files in order. Archived files do not show. The type of a file sets how it shows:
+  - `.md`: the body as Markdown, and the frontmatter as YAML.
+  - `.log`: plain text.
+  - `.csv`, `.tsv` and `.xlsx`: a table, 50 rows to a page, with buttons that copy it as CSV or TSV. A list sets 50, 200 or 1000 rows to a page. The top right shows the number of rows and a **Show in Finder** button. An `.xlsx` file shows its first sheet, and a date shows as the number that Excel stores.
+- A click on the name of a file folds it shut or opens it. A folded file stays folded when you open the page again.
+  - `.txt`: plain text in a code block.
+  - `.sql` and `.py`: colored code.
+  - Any other type: only the name. The Web UI does not read the file, because it can be binary.
 - The header of a file with todo items shows how many are ticked, like `2/3`.
 - A click on the checkbox of a todo item ticks or unticks it. The click fails when the file changed after the page loaded. The page then shows the new content.
 - **Edit** opens the full content of a file, with its frontmatter. **Save** writes the file.

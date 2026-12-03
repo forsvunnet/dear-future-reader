@@ -1,4 +1,4 @@
-{{-- The poll keeps the times and the order up to date while sessions work. --}}
+{{-- The poll keeps the times, the order and the stars up to date while sessions work. --}}
 <nav aria-label="Things" wire:poll.30s>
     <div class="dfr-line border-b px-4 py-2">
         <label for="dfr-search" class="sr-only">Search the things</label>
@@ -72,7 +72,10 @@
                             class="dfr-sidebar-link block py-2 pr-4"
                             style="padding-left: calc(1rem + {{ $row->depth * 2 }}ch)"
                         >
-                            <span class="block">{{ $row->thing->name }}</span>
+                            <span class="flex items-start justify-between gap-2">
+                                <span class="min-w-0 break-words">{{ $row->thing->name }}</span>
+                                <span class="dfr-stars" role="img" aria-label="{{ number_format($stars[$row->thing->id], 1) }} of 4 stars" title="Hotness: {{ number_format($stars[$row->thing->id], 5) }} of 4">★★★★<span class="dfr-stars-fill" style="width: {{ number_format($stars[$row->thing->id] * 25, 3) }}%">★★★★</span></span>
+                            </span>
                             <span class="dfr-muted block">
                                 {{ $row->thing->id }} · <time datetime="{{ $time->toIso8601String() }}" title="{{ $time->toIso8601String() }}">{{ $time->diffForHumans() }}</time>
                             </span>

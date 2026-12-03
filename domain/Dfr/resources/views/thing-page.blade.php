@@ -62,34 +62,48 @@
 
             @foreach ($documents as $fileName => $document)
                 @php($time = \Illuminate\Support\Carbon::createFromTimestamp($times[$fileName]))
-                <section wire:key="{{ $fileName }}" @class(['dfr-line mb-6 border', 'dfr-changed-last' => $times[$fileName] === $lastTime])>
-                    <header class="dfr-line flex items-center justify-between border-b px-4 py-2">
-                        <h2>
-                            {{ $fileName }}
-                            @if (isset($progress[$fileName]))
-                                <span class="dfr-muted" title="Ticked todo items">{{ $progress[$fileName] }}</span>
-                            @endif
-                            <time class="dfr-muted" datetime="{{ $time->toIso8601String() }}" title="{{ $time->toIso8601String() }}">{{ $time->diffForHumans() }}</time>
-                            @if ($times[$fileName] === $lastTime)
-                                <span class="sr-only">Changed last</span>
-                            @endif
-                        </h2>
-                        @if ($editing !== $fileName)
-                            <button type="button" wire:click="edit(@js($fileName))" class="dfr-button">Edit</button>
+                {{-- The row count and the buttons come before the details, so they stay in view when the file is folded shut. --}}
+                {{-- wire:ignore.self keeps a folded file shut when the poll updates the page. The toggle tells ThingPage::foldFile only a change, --}}
+                {{-- because the browser also fires the toggle event for a details element that loads open. --}}
+                <section wire:key="{{ $fileName }}" @class(['dfr-file dfr-line mb-6 border', 'dfr-changed-last' => $times[$fileName] === $lastTime])>
+                    <div class="dfr-file-actions px-4 py-2">
+                        @if (isset($rowCounts[$fileName]))
+                            <span class="dfr-muted">{{ number_format($rowCounts[$fileName]) }} {{ $rowCounts[$fileName] === 1 ? 'row' : 'rows' }}</span>
                         @endif
-                    </header>
+                        @if ($kinds[$fileName] === \Domain\Dfr\Enums\FileKind::Table)
+                            <button type="button" wire:click="revealFile(@js($fileName))" class="dfr-button" title="Show the file in Finder">Show in Finder</button>
+                        @endif
+                        @if ($editing !== $fileName && $editable[$fileName])
+                            <button type="button" wire:click="edit(@js($fileName))" class="dfr-button dfr-edit-button">Edit</button>
+                        @endif
+                    </div>
 
-                    @if ($editing === $fileName)
-                        @include('dfr::editor')
-                    @else
-                        @if ($document->frontmatter !== null)
-                            <pre class="dfr-line dfr-muted overflow-x-auto border-b px-4 py-2">{{ $document->frontmatter }}</pre>
+                    <details {{ in_array($fileName, $foldedFiles, true) ? '' : 'open' }} wire:ignore.self x-on:toggle="if ($el.open === $wire.foldedFiles.includes(@js($fileName))) $wire.foldFile(@js($fileName), ! $el.open)">
+                        <summary class="px-4 py-2">
+                            <h2 class="inline">
+                                {{ $fileName }}
+                                @if (isset($progress[$fileName]))
+                                    <span class="dfr-muted" title="Ticked todo items">{{ $progress[$fileName] }}</span>
+                                @endif
+                                <time class="dfr-muted" datetime="{{ $time->toIso8601String() }}" title="{{ $time->toIso8601String() }}">{{ $time->diffForHumans() }}</time>
+                                @if ($times[$fileName] === $lastTime)
+                                    <span class="sr-only">Changed last</span>
+                                @endif
+                            </h2>
+                        </summary>
+
+                        @if ($editing === $fileName)
+                            @include('dfr::editor')
+                        @else
+                            @if ($document->frontmatter !== null)
+                                <pre class="dfr-line dfr-muted overflow-x-auto border-b px-4 py-2">{{ $document->frontmatter }}</pre>
+                            @endif
+                            {{-- RenderBody escapes HTML in a file, so it cannot run in the browser. --}}
+                            <div class="dfr-markdown px-4 py-4">
+                                {!! $bodies[$fileName] !!}
+                            </div>
                         @endif
-                        {{-- RenderBody escapes HTML in a file, so it cannot run in the browser. --}}
-                        <div class="dfr-markdown px-4 py-4">
-                            {!! $bodies[$fileName] !!}
-                        </div>
-                    @endif
+                    </details>
                 </section>
             @endforeach
         </div>

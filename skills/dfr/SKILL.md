@@ -46,7 +46,7 @@ dfr $ID read:all
 
 Read all of the output before you do other work. Then continue from the next step in the files.
 
-`read:all` leaves out a file larger than 20 KB and shows its size. Read that file with `dfr $ID read FILE` only when the work needs it.
+`read:all` cuts long files and marks each with `(compacted)` in its header. It shows the first 5 rows of a table, the last 5 lines of a log, and the first and last 30 lines of a long Markdown file or a long last session of `work.log`. It leaves out a file larger than 20 KB. Read a cut file with `dfr $ID read FILE` only when the work needs it.
 
 The first line of the output can name the projects of the thing. A project is the folder of a git repository. Work in those folders.
 
