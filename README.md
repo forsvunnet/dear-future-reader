@@ -206,13 +206,15 @@ Claude Code hooks can connect each session to a thing, and make the agent keep t
 {
   "hooks": {
     "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "dfr hook:prompt" }] }],
+    "SessionStart": [{ "matcher": "compact", "hooks": [{ "type": "command", "command": "dfr hook:compact" }] }],
     "PostToolUse": [{ "matcher": "Edit|Write|NotebookEdit", "hooks": [{ "type": "command", "command": "dfr hook:edit" }] }],
     "Stop": [{ "hooks": [{ "type": "command", "command": "dfr hook:stop" }] }]
   }
 }
 ```
 
-- `hook:prompt` makes a thing on the first prompt of a session, in the current folder, with the name "unnamed". The agent renames it. When a prompt starts with `dfr ID`, the session connects to that thing instead. On each prompt, the hook reminds the agent to keep the thing updated.
+- `hook:prompt` makes a thing on the first prompt of a session, in the current folder, with the name "unnamed". The agent renames it. When a prompt starts with `dfr ID`, the session connects to that thing instead. When the first prompt has the words `dfr parent ID`, like the brief of a side session, the new thing is a child of that thing. On each prompt, the hook reminds the agent to keep the thing updated. On the prompt that connects the session to its first thing, the hook also prints the text of `skills/dfr/SKILL.md`. Claude Code shortens hook output over 10,000 characters, so the skill must stay below that.
+- `hook:compact` prints the thing of the session and the skill again after Claude Code compacts the conversation.
 - `hook:edit` stores the time of each file edit.
 - `hook:stop` blocks the end of a turn when the session edited files after its last change to the thing. The agent then updates the thing. It blocks only once in a row.
 

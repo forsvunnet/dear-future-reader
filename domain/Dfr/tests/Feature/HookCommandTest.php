@@ -68,6 +68,22 @@ it('makes no thing when the named thing does not exist', function () {
         ->and(glob("$this->home/.dfr/*"))->toBe([]);
 });
 
+it('makes a child thing when the first prompt names a parent', function () {
+    $parent = $this->init('login');
+    $process = hook($this, 'prompt', ['prompt' => "Background: the login.\n\ndfr parent ".strtoupper($parent)."\n\nTask: fix it"]);
+    $id = sessionData($this)['thing'];
+
+    expect($id)->not->toBe($parent)
+        ->and($this->thingData($id)['parent'])->toBe($parent)
+        ->and($process->getOutput())->toContain("made the thing $id as a child of $parent");
+});
+
+it('makes a thing with no parent when the named parent does not exist', function () {
+    hook($this, 'prompt', ['prompt' => 'dfr parent zzz fix it']);
+
+    expect($this->thingData(sessionData($this)['thing'])['parent'])->toBeNull();
+});
+
 it('does not see a word like list as an ID', function () {
     hook($this, 'prompt', ['prompt' => 'dfr list my things']);
 
@@ -127,4 +143,45 @@ it('does not block a second time', function () {
     hook($this, 'edit', []);
 
     expect(hook($this, 'stop', ['stop_hook_active' => true])->getOutput())->toBe('');
+});
+
+it('prints the skill on the first prompt of a session only', function () {
+    $skill = trim((string) file_get_contents(base_path('skills/dfr/SKILL.md')));
+    $first = hook($this, 'prompt', ['prompt' => 'one'])->getOutput();
+    $id = $this->init('login');
+
+    expect($first)->toContain($skill)
+        ->and($first)->toContain(base_path('skills/dfr'))
+        ->and(hook($this, 'prompt', ['prompt' => 'two'])->getOutput())->not->toContain($skill)
+        ->and(hook($this, 'prompt', ['prompt' => "dfr $id continue"])->getOutput())->not->toContain($skill);
+});
+
+it('prints the skill when the first prompt names a thing', function () {
+    $id = $this->init('login');
+    $skill = trim((string) file_get_contents(base_path('skills/dfr/SKILL.md')));
+
+    expect(hook($this, 'prompt', ['prompt' => "dfr $id continue"])->getOutput())->toContain($skill);
+});
+
+it('keeps the output within the limit of Claude Code for hook output', function () {
+    expect(mb_strlen(hook($this, 'prompt', ['prompt' => 'one'])->getOutput()))->toBeLessThan(10000);
+});
+
+it('prints the skill and the thing again after a compaction', function () {
+    $skill = trim((string) file_get_contents(base_path('skills/dfr/SKILL.md')));
+    hook($this, 'prompt', ['prompt' => 'one']);
+    $id = sessionData($this)['thing'];
+    $output = hook($this, 'compact', ['source' => 'compact'])->getOutput();
+
+    expect($output)->toContain("this session works on the thing $id")
+        ->and($output)->toContain($skill)
+        ->and(mb_strlen($output))->toBeLessThan(10000);
+});
+
+it('prints nothing after a compaction when the session has no thing', function () {
+    $process = hook($this, 'compact', ['source' => 'compact']);
+
+    expect($process->getExitCode())->toBe(0)
+        ->and($process->getOutput())->toBe('')
+        ->and(is_dir("$this->home/.dfr"))->toBeFalse();
 });

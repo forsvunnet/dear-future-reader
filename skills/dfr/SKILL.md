@@ -66,6 +66,10 @@ Use `dfr list` and `dfr search [TEXT]` only when the user asks you to find a thi
 
 Shell variables do not stay between Bash calls. Write the ID itself in each command.
 
+## Side sessions
+
+A side session is always a child of the thing of this session. Put the line `dfr parent $ID` in the brief of each side session. The hook then makes a child thing for it.
+
 ## Change and inquiry
 
 A change makes the state of something outside the conversation different. An inquiry gives knowledge and changes nothing. Read [change.md](change.md) for the full model.

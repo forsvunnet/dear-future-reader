@@ -12,7 +12,8 @@ class FindThingIdInPrompt
     public function __invoke(string $prompt): ?string
     {
         // The characters are the ones MakeId uses, so "dfr list" or "dfr help" is not seen as an ID.
-        if (preg_match('/^\s*\/?dfr\s+([2-9a-hjkmnp-z]{3,})\b/i', $prompt, $match) !== 1) {
+        // "dfr parent ID" names a parent, see FindParentIdInPrompt.
+        if (preg_match('/^\s*\/?dfr\s+(?!parent\b)([2-9a-hjkmnp-z]{3,})\b/i', $prompt, $match) !== 1) {
             return null;
         }
 

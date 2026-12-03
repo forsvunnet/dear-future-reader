@@ -22,6 +22,7 @@ use Domain\Dfr\Commands\FmAddCommand;
 use Domain\Dfr\Commands\FmCommand;
 use Domain\Dfr\Commands\GitAddCommand;
 use Domain\Dfr\Commands\GitRemoveCommand;
+use Domain\Dfr\Commands\HookCompactCommand;
 use Domain\Dfr\Commands\HookEditCommand;
 use Domain\Dfr\Commands\HookPromptCommand;
 use Domain\Dfr\Commands\HookStopCommand;
@@ -42,9 +43,9 @@ use Domain\Dfr\Commands\TodoAddCommand;
 use Domain\Dfr\Commands\TodoNextCommand;
 use Domain\Dfr\Commands\TodoTickCommand;
 use Domain\Dfr\Commands\TodoUntickCommand;
+use Domain\Dfr\Commands\WorkLogCommand;
 use Domain\Dfr\Commands\WriteAppendCommand;
 use Domain\Dfr\Commands\WriteCommand;
-use Domain\Dfr\Commands\WorkLogCommand;
 use Domain\Dfr\Commands\WritePrependCommand;
 use Domain\Dfr\Contracts\FindGitCommit;
 use Domain\Dfr\Contracts\FindGitRepository;
@@ -122,6 +123,7 @@ class DfrServiceProvider extends ServiceProvider
             FilesReorderCommand::class,
             FilesArchiveCommand::class,
             HookPromptCommand::class,
+            HookCompactCommand::class,
             HookEditCommand::class,
             HookStopCommand::class,
         ]);
