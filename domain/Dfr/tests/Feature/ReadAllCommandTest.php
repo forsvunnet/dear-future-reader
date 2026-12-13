@@ -206,3 +206,21 @@ it('lists the children of a parent with their next todo item after the files', f
     expect($this->dfr([$parent, 'read:all'])->getOutput())
         ->toBe("==> goal.md <==\nthe big goal\n\n==> children <==\n$first first task: next one\n$second second task\n");
 });
+
+it('ends with a note when the output is larger than 20 KB', function () {
+    $id = $this->init();
+
+    foreach (range(1, 3) as $number) {
+        $this->dfr([$id, 'write', "notes-$number.md"], str_repeat("a line of text\n", 50).str_repeat('b', 8 * 1024)."\n");
+    }
+
+    expect($this->dfr([$id, 'read:all'])->getOutput())
+        ->toMatch('/\n\(This output is 2[67] KB\. A new session reads all of it\. Move the files of a step into a folder, or split the thing\. See the dfr skill\.\)\n$/');
+});
+
+it('has no size note when the output is 20 KB or less', function () {
+    $id = $this->init();
+    $this->dfr([$id, 'write', 'notes.md'], str_repeat('a', 10 * 1024));
+
+    expect($this->dfr([$id, 'read:all'])->getOutput())->not->toContain('This output is');
+});

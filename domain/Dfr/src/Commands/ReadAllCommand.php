@@ -97,22 +97,30 @@ class ReadAllCommand extends Command
                 $sections = [...($parentGoal === null ? [] : [$parentGoal]), ...$sections, ...($children === null ? [] : [$children])];
             }
 
+            $text = '';
             $projects = ($this->thingProjects)($thing);
 
             if ($projects !== []) {
-                $this->output->write('Projects: '.implode(', ', $projects)."\n\n", false, OutputInterface::OUTPUT_RAW);
+                $text .= 'Projects: '.implode(', ', $projects)."\n\n";
             }
 
             if ($anyCompacted) {
                 // One note for all cut files, so the instruction does not repeat for each file.
-                $this->output->write("(compacted) marks a cut file. Run `dfr $thing->id read FILE` to see all of it.\n\n", false, OutputInterface::OUTPUT_RAW);
+                $text .= "(compacted) marks a cut file. Run `dfr $thing->id read FILE` to see all of it.\n\n";
             }
 
             if ($folders !== []) {
-                $this->output->write("A folder shows only its files. Run `dfr $thing->id read FOLDER/` to see all of them.\n\n", false, OutputInterface::OUTPUT_RAW);
+                $text .= "A folder shows only its files. Run `dfr $thing->id read FOLDER/` to see all of them.\n\n";
             }
 
-            $this->output->write(implode("\n", $sections), false, OutputInterface::OUTPUT_RAW);
+            $text .= implode("\n", $sections);
+
+            // A new session reads all of the output. Above 20 KB, about 5,000 tokens, it fills the context too fast.
+            if (strlen($text) > 20 * 1024) {
+                $text .= "\n(This output is ".round(strlen($text) / 1024).' KB. A new session reads all of it. Move the files of a step into a folder, or split the thing. See the dfr skill.)'."\n";
+            }
+
+            $this->output->write($text, false, OutputInterface::OUTPUT_RAW);
 
             return 0;
         });

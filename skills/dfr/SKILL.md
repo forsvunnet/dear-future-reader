@@ -52,6 +52,8 @@ Read all of the output before you do other work. Then continue from the next ste
 
 When the thing has a parent, `read:all` first shows `goal.md` of the parent. When the thing has children, it ends with one line for each child: the ID, the name and the next todo item. Continue a child with `dfr CHILD_ID read:all` only when the work is about that child.
 
+When the output is larger than 20 KB, `read:all` ends with a note. Then make the thing smaller before other work: move step files into folders, or split the thing.
+
 The first line of the output can name the projects of the thing. A project is the folder of a git repository. Work in those folders.
 
 When the user gives no ID and no hook names a thing, make a new thing:
@@ -102,6 +104,8 @@ Keep `goal.md`, `plan.md`, `todo.md` and `work.log` at the root of the thing, so
 - Answer: `findings.md`, at the root.
 
 ## Files
+
+Start each Markdown file with a `# ` heading that names the file and its job. `read:all` shows this heading for a file in a folder.
 
 Keep files short, focused and concise. New information and new work may change the direction of the work, and the files may need complete rewrites. Keeping them short makes this easier to manage.
 

@@ -113,6 +113,8 @@ When the thing has projects, `read:all` starts with a line like `Projects: /path
 
 When the thing has a parent with a `goal.md`, `read:all` first shows that file, under a header like `==> goal.md of the parent abc <==`. When the thing has children, `read:all` ends with a `==> children <==` section: one line for each child, with the ID, the name and the first todo item that is not ticked.
 
+When the output of `read:all` is larger than 20 KB, it ends with a note that gives the size and asks the agent to move files into folders or to split the thing.
+
 The header of a cut file ends with `(compacted)`, like `==> notes.md (compacted) <==`. When `read:all` cuts a file, the output starts with one line that gives the `read` command. `read FILE` shows all of a file. `read:all --json` shows all files in full.
 
 ### Write
