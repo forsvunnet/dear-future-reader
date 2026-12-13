@@ -37,3 +37,4 @@ After the report, update "Current status" below.
 - The Web UI sidebar has two levels: the projects, then the things of the selected project. The session keeps the selected project. See `ThingList`.
 - The search matches words per thing and uses ripgrep through the `FindLines` contract. Without ripgrep, `FindLinesWithPhp` scans the files. The Web UI sidebar has a search box. See `SearchThings`.
 - The opt-in Claude Code hooks are the `dfr hook:*` commands. The README section "Hooks (opt-in)" shows how to add them.
+- A thing can hold files in one level of folders, like `research/facts.md`. `read:all` shows a folder only as a list, and `read FOLDER/` shows all of it. A child shows the goal of its parent, and a parent lists its children. The skill section "Split a thing" tells the agent when and how to split. See `ReadAllCommand`.
