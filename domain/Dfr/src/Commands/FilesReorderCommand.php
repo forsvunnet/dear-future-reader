@@ -47,6 +47,7 @@ class FilesReorderCommand extends Command
                     projects: $current->projects,
                     commits: $current->commits,
                     files: [...$given, ...array_diff($files, $given)],
+                    tags: $current->tags,
                 );
             });
 

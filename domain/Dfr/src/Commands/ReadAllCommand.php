@@ -10,6 +10,7 @@ use Domain\Dfr\Actions\FirstHeading;
 use Domain\Dfr\Actions\ListThings;
 use Domain\Dfr\Actions\NextTodoItem;
 use Domain\Dfr\Actions\OrderedFiles;
+use Domain\Dfr\Actions\ReadFacts;
 use Domain\Dfr\Actions\ReadThing;
 use Domain\Dfr\Actions\RunOnThing;
 use Domain\Dfr\Actions\SplitFrontmatter;
@@ -38,6 +39,7 @@ class ReadAllCommand extends Command
         private ReadThing $readThing,
         private ListThings $listThings,
         private NextTodoItem $nextTodoItem,
+        private ReadFacts $readFacts,
     ) {
         parent::__construct();
     }
@@ -91,10 +93,18 @@ class ReadAllCommand extends Command
                 return 0;
             }
 
+            $facts = null;
+
             if (! $onlyFrontmatter) {
                 $parentGoal = $this->parentGoal($thing);
+                $facts = $this->facts($thing);
                 $children = $this->children($thing);
-                $sections = [...($parentGoal === null ? [] : [$parentGoal]), ...$sections, ...($children === null ? [] : [$children])];
+                $sections = [
+                    ...($parentGoal === null ? [] : [$parentGoal]),
+                    ...$sections,
+                    ...($facts === null ? [] : [$facts]),
+                    ...($children === null ? [] : [$children]),
+                ];
             }
 
             $text = '';
@@ -111,6 +121,10 @@ class ReadAllCommand extends Command
 
             if ($folders !== []) {
                 $text .= "A folder shows only its files. Run `dfr $thing->id read FOLDER/` to see all of them.\n\n";
+            }
+
+            if ($facts !== null) {
+                $text .= "A shared fact shows only its name. Run `dfr fact:read NAME` to see it.\n\n";
             }
 
             $text .= implode("\n", $sections);
@@ -161,5 +175,21 @@ class ReadAllCommand extends Command
         }
 
         return $lines === [] ? null : "==> children <==\n".implode('', $lines);
+    }
+
+    /**
+     * One line for each shared fact with one or more of the tags of the thing: the name and the first heading.
+     */
+    public function facts(Thing $thing): ?string
+    {
+        $lines = [];
+
+        foreach (($this->readFacts)() as $fact) {
+            if (array_intersect($fact->tags, $thing->tags) !== []) {
+                $lines[] = $fact->name.($fact->heading === null ? '' : ": $fact->heading")."\n";
+            }
+        }
+
+        return $lines === [] ? null : '==> shared facts for the tags '.implode(', ', $thing->tags)." <==\n".implode('', $lines);
     }
 }

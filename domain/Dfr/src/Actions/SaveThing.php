@@ -25,6 +25,7 @@ class SaveThing
             'projects' => $thing->projects,
             'commits' => $thing->commits,
             'files' => $thing->files,
+            'tags' => $thing->tags,
         ]);
 
         ($this->writeFile)("$thing->folder/.thing.json", $json."\n");

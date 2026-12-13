@@ -40,7 +40,7 @@ class CreateThing
             }
         }
 
-        $thing = new Thing(id: $id, folder: $folder, name: $name, parent: $parent, repository: $repository, projects: [], commits: [], files: []);
+        $thing = new Thing(id: $id, folder: $folder, name: $name, parent: $parent, repository: $repository, projects: [], commits: [], files: [], tags: []);
         ($this->saveThing)($thing);
 
         return $thing;

@@ -57,6 +57,7 @@ class GitRemoveCommand extends Command
                     projects: $current->projects,
                     commits: array_values(array_diff_key($current->commits, $matching)),
                     files: $current->files,
+                    tags: $current->tags,
                 );
             });
 

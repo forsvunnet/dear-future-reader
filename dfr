@@ -17,7 +17,7 @@ case "${1:-}" in
     -*)
         exec php "$artisan" "$@"
         ;;
-    init | list | search | hook:*)
+    init | list | search | facts | fact:* | hook:*)
         command="$1"
         shift
         exec php "$artisan" "dfr:$command" "$@"

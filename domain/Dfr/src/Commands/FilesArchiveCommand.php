@@ -52,6 +52,7 @@ class FilesArchiveCommand extends Command
                     projects: $current->projects,
                     commits: $current->commits,
                     files: array_values(array_diff($current->files, $given)),
+                    tags: $current->tags,
                 );
             });
 

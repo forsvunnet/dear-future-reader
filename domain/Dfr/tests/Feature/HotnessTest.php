@@ -11,7 +11,7 @@ use Domain\Dfr\ValueObjects\ThingsRoot;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr"));
+    $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr/things"));
     $this->travelTo('2026-11-24 12:00:00 UTC');
 });
 
@@ -57,7 +57,7 @@ it('counts the size of the Markdown files less when the thing is old', function 
     $thing = thingWithLog('aaa', [['2026-11-23T12:00:00Z', 'web', 'write']]);
     file_put_contents("$thing->folder/plan.md", str_repeat('a', 1024));
     file_put_contents("$thing->folder/data.csv", str_repeat('a', 4096));
-    $withFiles = new Thing($thing->id, $thing->folder, $thing->name, null, null, [], [], ['plan.md', 'data.csv', 'gone.md']);
+    $withFiles = new Thing($thing->id, $thing->folder, $thing->name, null, null, [], [], ['plan.md', 'data.csv', 'gone.md'], []);
 
     // The size is log2(1 + 1 file) + log2(1 + 1 KB), which is 2. It is halved once.
     expect(app(ThingHeat::class)($withFiles) - app(ThingHeat::class)($thing))->toEqualWithDelta(0.25 * 2 * 0.5, 0.0001);

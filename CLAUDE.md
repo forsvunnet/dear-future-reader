@@ -38,3 +38,4 @@ After the report, update "Current status" below.
 - The search matches words per thing and uses ripgrep through the `FindLines` contract. Without ripgrep, `FindLinesWithPhp` scans the files. The Web UI sidebar has a search box. See `SearchThings`.
 - The opt-in Claude Code hooks are the `dfr hook:*` commands. The README section "Hooks (opt-in)" shows how to add them.
 - A thing can hold files in one level of folders, like `research/facts.md`. `read:all` shows a folder only as a list, and `read FOLDER/` shows all of it. A child shows the goal of its parent, and a parent lists its children. The skill section "Split a thing" tells the agent when and how to split. See `ReadAllCommand`.
+- The things are in `~/.dfr/things/`. Shared facts are Markdown files in `~/.dfr/facts/`, with tags in the frontmatter. A thing gets tags with `tag:add`, and `read:all` lists the facts that match a tag. See `FactWriteCommand` and `ReadFacts`.

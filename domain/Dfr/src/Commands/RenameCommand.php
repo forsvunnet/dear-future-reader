@@ -42,6 +42,7 @@ class RenameCommand extends Command
                 projects: $current->projects,
                 commits: $current->commits,
                 files: $current->files,
+                tags: $current->tags,
             ));
 
             return 0;

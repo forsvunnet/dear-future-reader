@@ -19,7 +19,7 @@ function hook(object $test, string $hook, array $input, ?string $folder = null):
  */
 function sessionData(object $test, string $session = 's-1'): array
 {
-    return (array) json_decode((string) file_get_contents("$test->home/.dfr/.sessions/$session.json"), true);
+    return (array) json_decode((string) file_get_contents("$test->home/.dfr/things/.sessions/$session.json"), true);
 }
 
 it('makes a thing on the first prompt of a session', function () {
@@ -39,7 +39,7 @@ it('keeps the same thing on the next prompts', function () {
     $id = sessionData($this)['thing'];
     $process = hook($this, 'prompt', ['prompt' => 'two']);
 
-    expect(glob("$this->home/.dfr/*"))->toHaveCount(1)
+    expect(glob("$this->home/.dfr/things/*"))->toHaveCount(1)
         ->and($process->getOutput())->not->toContain('made the thing')
         ->and($process->getOutput())->toContain("this session works on the thing $id");
 });
@@ -49,7 +49,7 @@ it('connects to the thing named at the start of the prompt', function (string $p
     $process = hook($this, 'prompt', ['prompt' => sprintf($prompt, strtoupper($id))]);
 
     expect(sessionData($this)['thing'])->toBe($id)
-        ->and(glob("$this->home/.dfr/*"))->toHaveCount(1)
+        ->and(glob("$this->home/.dfr/things/*"))->toHaveCount(1)
         ->and($process->getOutput())->toContain("this session works on the thing $id");
 })->with(['dfr %s fix it', '/dfr %s', '  DFR %s']);
 
@@ -65,7 +65,7 @@ it('makes no thing when the named thing does not exist', function () {
     $process = hook($this, 'prompt', ['prompt' => 'dfr zzz go on']);
 
     expect($process->getOutput())->toContain('no thing has the ID zzz')
-        ->and(glob("$this->home/.dfr/*"))->toBe([]);
+        ->and(glob("$this->home/.dfr/things/*"))->toBe([]);
 });
 
 it('makes a child thing when the first prompt names a parent', function () {
@@ -87,14 +87,14 @@ it('makes a thing with no parent when the named parent does not exist', function
 it('does not see a word like list as an ID', function () {
     hook($this, 'prompt', ['prompt' => 'dfr list my things']);
 
-    expect(glob("$this->home/.dfr/*"))->toHaveCount(1);
+    expect(glob("$this->home/.dfr/things/*"))->toHaveCount(1);
 });
 
 it('fails on a session ID that is not safe as a filename', function () {
     $process = $this->dfr(['hook:prompt'], json_encode(['session_id' => '../x', 'prompt' => 'hi']));
 
     expect($process->getExitCode())->toBe(1)
-        ->and(is_dir("$this->home/.dfr"))->toBeFalse();
+        ->and(is_dir("$this->home/.dfr/things"))->toBeFalse();
 });
 
 it('stores the time of an edit', function () {
@@ -183,5 +183,5 @@ it('prints nothing after a compaction when the session has no thing', function (
 
     expect($process->getExitCode())->toBe(0)
         ->and($process->getOutput())->toBe('')
-        ->and(is_dir("$this->home/.dfr"))->toBeFalse();
+        ->and(is_dir("$this->home/.dfr/things"))->toBeFalse();
 });

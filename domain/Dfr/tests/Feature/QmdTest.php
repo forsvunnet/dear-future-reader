@@ -13,7 +13,7 @@ use Domain\Dfr\ValueObjects\ThingsRoot;
 use Livewire\Livewire;
 
 beforeEach(function () {
-    $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr"));
+    $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr/things"));
     $this->app->instance(QmdEmbedFiles::class, new QmdEmbedFiles("$this->home/embed.pid", "$this->home/embed.log"));
 });
 
@@ -188,7 +188,7 @@ it('makes the index over the context files of the things', function () {
         ->call('makeIndex')
         ->assertSee('Indexed 3 files');
 
-    expect(file_get_contents("$qmd.args"))->toContain("--index dfr collection add $this->home/.dfr --name things --mask */*.{md,log}\n");
+    expect(file_get_contents("$qmd.args"))->toContain("--index dfr collection add $this->home/.dfr/things --name things --mask */*.{md,log}\n");
 });
 
 it('shows the error of a failed index action', function () {

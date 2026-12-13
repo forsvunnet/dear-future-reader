@@ -51,6 +51,7 @@ class ProjectRemoveCommand extends Command
                     projects: $projects,
                     commits: $current->commits,
                     files: $current->files,
+                    tags: $current->tags,
                 );
             });
 

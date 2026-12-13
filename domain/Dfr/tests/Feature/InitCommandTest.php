@@ -9,7 +9,7 @@ it('makes a thing and shows only its ID', function () {
     expect($process->getExitCode())->toBe(0)
         ->and($id)->toMatch('/^[2-9a-hjkmnp-z]{3}$/')
         ->and(json_decode((string) file_get_contents($this->thingFolder($id).'/.thing.json'), true))
-        ->toBe(['name' => 'login page', 'parent' => null, 'repository' => null, 'projects' => [], 'commits' => [], 'files' => []]);
+        ->toBe(['name' => 'login page', 'parent' => null, 'repository' => null, 'projects' => [], 'commits' => [], 'files' => [], 'tags' => []]);
 });
 
 it('stores the git repository of the current folder', function () {
@@ -25,16 +25,16 @@ it('fails on an empty name', function () {
 
     expect($process->getExitCode())->toBe(1)
         ->and($process->getOutput())->toBe('')
-        ->and(is_dir("$this->home/.dfr"))->toBeFalse();
+        ->and(is_dir("$this->home/.dfr/things"))->toBeFalse();
 });
 
-it('uses the things_path from the config file', function () {
+it('uses the path from the config file', function () {
     mkdir("$this->home/.config/dfr", 0777, true);
-    file_put_contents("$this->home/.config/dfr/config.json", '{"things_path": "~/elsewhere"}');
+    file_put_contents("$this->home/.config/dfr/config.json", '{"path": "~/elsewhere"}');
 
     $id = $this->init();
 
-    expect(is_file("$this->home/elsewhere/$id/.thing.json"))->toBeTrue();
+    expect(is_file("$this->home/elsewhere/things/$id/.thing.json"))->toBeTrue();
 });
 
 it('makes a child of another thing', function () {
@@ -50,5 +50,5 @@ it('fails and makes nothing when the parent does not exist', function () {
     expect($process->getExitCode())->toBe(1)
         ->and($process->getOutput())->toBe('')
         ->and($process->getErrorOutput())->toContain('No thing has the ID zzz.')
-        ->and(glob("$this->home/.dfr/*"))->toBe([]);
+        ->and(glob("$this->home/.dfr/things/*"))->toBe([]);
 });

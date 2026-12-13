@@ -32,7 +32,7 @@ Dear Future Reader is a Laravel 13 app on the TALL stack: Tailwind, Alpine.js, L
 
 The `dfr` script calls `php artisan` inside the project.
 
-The things are in `~/.dfr/`. To use a different folder, set `things_path` in `~/.config/dfr/config.json`. See [doc/decisions.md](doc/decisions.md).
+The things are in `~/.dfr/things/` and the shared facts are in `~/.dfr/facts/`. To use a different folder than `~/.dfr/`, set `path` in `~/.config/dfr/config.json`. See [doc/decisions.md](doc/decisions.md).
 
 ## Quick start
 
@@ -116,6 +116,30 @@ When the thing has a parent with a `goal.md`, `read:all` first shows that file, 
 When the output of `read:all` is larger than 20 KB, it ends with a note that gives the size and asks the agent to move files into folders or to split the thing.
 
 The header of a cut file ends with `(compacted)`, like `==> notes.md (compacted) <==`. When `read:all` cuts a file, the output starts with one line that gives the `read` command. `read FILE` shows all of a file. `read:all --json` shows all files in full.
+
+### Shared facts
+
+A shared fact is knowledge that more than one thing needs, like how the SAP gift card solution works. Each fact is one Markdown file in `~/.dfr/facts/`. Its tags are in its frontmatter, like `tags: [sap, outnordic]`. A tag is a global topic, like `sap`, or the name of a project, like `outnordic`.
+
+```shell
+dfr fact:write [NAME] --tag [TAG]   # Write a shared fact. Give --tag once for each tag.
+dfr fact:read [NAME]                # Show a shared fact.
+dfr facts                           # List all facts with their tags and first headings.
+dfr $ID tag:add [TAG...]            # Add tags to the thing.
+dfr $ID tag:remove [TAG...]         # Remove tags from the thing.
+```
+
+A name and a tag use lowercase letters, digits and `-`, like `sap-gift-cards`. dfr makes each tag lowercase. `fact:write` overwrites the fact. The content comes from the arguments or from a pipe, the same as `write`. Without `--tag`, the fact keeps its old tags. A new fact needs one tag or more. `fact:write` keeps the other keys of the frontmatter in the content.
+
+`read:all` lists the facts that have one or more of the tags of the thing, under a header like `==> shared facts for the tags sap <==`. Each line gives the name of the fact and its first `# ` heading. `read:all` does not show the body of a fact.
+
+To move a file of a thing to the shared facts, pipe it to `fact:write`, then archive it:
+
+```shell
+dfr $ID read sap.md | dfr fact:write sap-gift-cards --tag sap
+dfr $ID files:archive sap.md
+dfr $ID tag:add sap
+```
 
 ### Write
 

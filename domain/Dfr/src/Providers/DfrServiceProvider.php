@@ -9,13 +9,16 @@ use Domain\Dfr\Actions\FindGitRepositoryWithGit;
 use Domain\Dfr\Actions\FindLinesWithPhp;
 use Domain\Dfr\Actions\FindLinesWithRipgrep;
 use Domain\Dfr\Actions\FindTool;
-use Domain\Dfr\Actions\LoadThingsRoot;
+use Domain\Dfr\Actions\LoadDfrFolder;
 use Domain\Dfr\Actions\OpenFolderInFinder;
 use Domain\Dfr\Actions\ReadGitCommitChangesWithGit;
 use Domain\Dfr\Actions\ReadGitCommitHeaderWithGit;
 use Domain\Dfr\Actions\ReadSessionTitleFromClaudeCode;
 use Domain\Dfr\Actions\RevealFileInFinder;
 use Domain\Dfr\Actions\SearchByMeaningWithQmd;
+use Domain\Dfr\Commands\FactReadCommand;
+use Domain\Dfr\Commands\FactsCommand;
+use Domain\Dfr\Commands\FactWriteCommand;
 use Domain\Dfr\Commands\FilesArchiveCommand;
 use Domain\Dfr\Commands\FilesCommand;
 use Domain\Dfr\Commands\FilesReorderCommand;
@@ -38,6 +41,8 @@ use Domain\Dfr\Commands\ReadAllCommand;
 use Domain\Dfr\Commands\ReadCommand;
 use Domain\Dfr\Commands\RenameCommand;
 use Domain\Dfr\Commands\SearchCommand;
+use Domain\Dfr\Commands\TagAddCommand;
+use Domain\Dfr\Commands\TagRemoveCommand;
 use Domain\Dfr\Commands\TodoAddAfterCommand;
 use Domain\Dfr\Commands\TodoAddBeforeCommand;
 use Domain\Dfr\Commands\TodoAddCommand;
@@ -57,6 +62,7 @@ use Domain\Dfr\Contracts\ReadGitCommitHeader;
 use Domain\Dfr\Contracts\ReadSessionTitle;
 use Domain\Dfr\Contracts\RevealFile;
 use Domain\Dfr\Contracts\SearchByMeaning;
+use Domain\Dfr\ValueObjects\FactsRoot;
 use Domain\Dfr\ValueObjects\Qmd;
 use Domain\Dfr\ValueObjects\QmdEmbedFiles;
 use Domain\Dfr\ValueObjects\ThingsRoot;
@@ -67,7 +73,8 @@ class DfrServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->singleton(ThingsRoot::class, fn () => (new LoadThingsRoot)((string) getenv('HOME')));
+        $this->app->singleton(ThingsRoot::class, fn () => new ThingsRoot((new LoadDfrFolder)((string) getenv('HOME')).'/things'));
+        $this->app->singleton(FactsRoot::class, fn () => new FactsRoot((new LoadDfrFolder)((string) getenv('HOME')).'/facts'));
         $this->app->bind(FindGitCommit::class, FindGitCommitWithGit::class);
         $this->app->bind(FindGitRepository::class, FindGitRepositoryWithGit::class);
         $this->app->bind(ReadGitCommitHeader::class, ReadGitCommitHeaderWithGit::class);
@@ -125,6 +132,11 @@ class DfrServiceProvider extends ServiceProvider
             FilesCommand::class,
             FilesReorderCommand::class,
             FilesArchiveCommand::class,
+            TagAddCommand::class,
+            TagRemoveCommand::class,
+            FactWriteCommand::class,
+            FactReadCommand::class,
+            FactsCommand::class,
             HookPromptCommand::class,
             HookCompactCommand::class,
             HookEditCommand::class,

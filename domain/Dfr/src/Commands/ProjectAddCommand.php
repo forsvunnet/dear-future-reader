@@ -50,6 +50,7 @@ class ProjectAddCommand extends Command
                     projects: [...$current->projects, $repository],
                     commits: $current->commits,
                     files: $current->files,
+                    tags: $current->tags,
                 );
             });
 

@@ -41,7 +41,7 @@ it('writes no log for an unknown ID', function () {
     $process = $this->dfr(['zzz', 'log']);
 
     expect($process->getExitCode())->toBe(1)
-        ->and(is_dir("$this->home/.dfr/zzz"))->toBeFalse();
+        ->and(is_dir("$this->home/.dfr/things/zzz"))->toBeFalse();
 });
 
 it('writes a log line for each command on a thing', function () {

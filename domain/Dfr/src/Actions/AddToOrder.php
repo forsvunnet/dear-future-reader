@@ -35,6 +35,7 @@ class AddToOrder
             projects: $current->projects,
             commits: $current->commits,
             files: [...$current->files, $fileName],
+            tags: $current->tags,
         ));
     }
 }

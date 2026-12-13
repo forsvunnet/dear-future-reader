@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Dfr\Actions;
 
-use Domain\Dfr\ValueObjects\ThingsRoot;
 use RuntimeException;
 
 /**
- * Reads the location of the things from ~/.config/dfr/config.json. The default is ~/.dfr.
+ * Reads the folder of dfr from ~/.config/dfr/config.json. The default is ~/.dfr. It holds the folders things/ and facts/.
  */
-class LoadThingsRoot
+class LoadDfrFolder
 {
-    public function __invoke(string $home): ThingsRoot
+    public function __invoke(string $home): string
     {
         if ($home === '') {
-            throw new RuntimeException('HOME is not set, so the folder of the things is not known.');
+            throw new RuntimeException('HOME is not set, so the folder of dfr is not known.');
         }
 
         $configPath = "$home/.config/dfr/config.json";
@@ -23,17 +22,17 @@ class LoadThingsRoot
 
         if (is_file($configPath)) {
             $config = json_decode((string) file_get_contents($configPath), true, flags: JSON_THROW_ON_ERROR);
-            $path = is_array($config) ? ($config['things_path'] ?? $path) : null;
+            $path = is_array($config) ? ($config['path'] ?? $path) : null;
         }
 
         if (! is_string($path) || $path === '') {
-            throw new RuntimeException("things_path in $configPath must be a folder path.");
+            throw new RuntimeException("path in $configPath must be a folder path.");
         }
 
         if (str_starts_with($path, '~/')) {
             $path = $home.substr($path, 1);
         }
 
-        return new ThingsRoot(rtrim($path, '/'));
+        return rtrim($path, '/');
     }
 }

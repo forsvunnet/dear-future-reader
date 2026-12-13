@@ -16,7 +16,7 @@ use Symfony\Component\Process\Process;
 
 beforeEach(function () {
     // The dfr script reads the things from the temporary home folder. The Web UI must read the same folder.
-    $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr"));
+    $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr/things"));
     $this->app->instance(ReadSessionTitle::class, new ReadSessionTitleFromClaudeCode("$this->home/.claude"));
 });
 
@@ -75,9 +75,9 @@ it('shows when each file changed and marks the files that changed last', functio
     $this->dfr([$id, 'write', 'old.md'], "Old\n");
     $this->dfr([$id, 'write', 'new.md'], "New\n");
     $this->dfr([$id, 'write', 'same.md'], "Same\n");
-    touch("$this->home/.dfr/$id/old.md", 1_700_000_000);
-    touch("$this->home/.dfr/$id/new.md", 1_700_000_100);
-    touch("$this->home/.dfr/$id/same.md", 1_700_000_100);
+    touch("$this->home/.dfr/things/$id/old.md", 1_700_000_000);
+    touch("$this->home/.dfr/things/$id/new.md", 1_700_000_100);
+    touch("$this->home/.dfr/things/$id/same.md", 1_700_000_100);
 
     $html = Livewire::test(ThingPage::class, ['id' => $id])->html();
 
@@ -589,7 +589,7 @@ it('opens the folder of the thing in Finder', function () {
         ->assertSeeHtml('wire:click="openFolder"')
         ->call('openFolder');
 
-    expect($opened)->toBe(["$this->home/.dfr/$id"]);
+    expect($opened)->toBe(["$this->home/.dfr/things/$id"]);
 });
 
 it('shows the current session title in place of the session ID in work.log', function () {

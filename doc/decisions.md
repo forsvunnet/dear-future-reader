@@ -2,13 +2,13 @@
 
 ## Location of the things
 
-Each thing has its own folder in `~/.dfr/`. The folder name is the ID of the thing. `rename` does not move the folder.
+Each thing has its own folder in `~/.dfr/things/`. The folder name is the ID of the thing. `rename` does not move the folder. The shared facts are in `~/.dfr/facts/`, next to the things.
 
-The config file `~/.config/dfr/config.json` can change the location:
+The config file `~/.config/dfr/config.json` can change the folder of dfr:
 
 ```json
 {
-    "things_path": "~/.dfr"
+    "path": "~/.dfr"
 }
 ```
 

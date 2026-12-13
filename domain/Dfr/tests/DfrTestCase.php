@@ -55,7 +55,7 @@ abstract class DfrTestCase extends TestCase
 
     public function thingFolder(string $id): string
     {
-        return "$this->home/.dfr/$id";
+        return "$this->home/.dfr/things/$id";
     }
 
     /**

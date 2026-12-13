@@ -57,6 +57,7 @@ class ParentCommand extends Command
                     projects: $current->projects,
                     commits: $current->commits,
                     files: $current->files,
+                    tags: $current->tags,
                 );
             });
 

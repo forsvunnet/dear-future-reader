@@ -58,6 +58,7 @@ class ReadThing
             projects: array_values(array_filter((array) ($data['projects'] ?? []), is_string(...))),
             commits: $commits,
             files: array_values(array_filter($data['files'], is_string(...))),
+            tags: array_values(array_filter((array) ($data['tags'] ?? []), is_string(...))),
         );
     }
 }

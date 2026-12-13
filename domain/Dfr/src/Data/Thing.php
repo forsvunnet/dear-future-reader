@@ -12,6 +12,7 @@ readonly class Thing
      * @param  list<string>  $projects  The paths of more git repositories that the work is about.
      * @param  list<GitCommit>  $commits
      * @param  list<string>  $files  The filenames in their order.
+     * @param  list<string>  $tags  The tags that pick the shared facts of the thing.
      */
     public function __construct(
         public string $id,
@@ -22,5 +23,6 @@ readonly class Thing
         public array $projects,
         public array $commits,
         public array $files,
+        public array $tags,
     ) {}
 }

@@ -84,6 +84,10 @@ A thing is one task. When a new task appears during the work, split the thing. A
 
 When the current thing already has a parent, add the new task as a child of that parent. Skip steps 1 and 2.
 
+## Shared facts
+
+Tag the thing with each system and project of the work, like `dfr $ID tag:add sap`. `dfr facts` shows the tags in use. Write knowledge that other tasks need as a shared fact: `dfr fact:write NAME --tag sap`, from a heredoc or from `dfr $ID read FILE`.
+
 ## Side sessions
 
 A side session is always a child of the thing of this session. Put the line `dfr parent $ID` in the brief of each side session. The hook then makes a child thing for it.
@@ -113,13 +117,10 @@ Suggested filenames and content
 
 - `plan.md`: the plan, the approach and the decisions with their reasons.
 - `todo.md`: the steps as a Markdown todo list.
-- `files.md`: the list of files relevant to the thing.
-- `edited-files.md`: the list of files that have been edited.
 - `work.log`: what each session did, and the next step. Write to it only with `work:log`.
 - `review-instructions.md`: the instructions for reviewing the work. This is the verbatim text used to spawn a fresh agent for the review.
 - `review.md`: the review result and feedback on the work.
 - `qa.md`: the questions and answers related to the work.
-- `goal.md`: the goal of the work.
 
 More files for each kind of work. Use them when the work is of that kind:
 
