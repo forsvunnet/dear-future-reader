@@ -6,7 +6,11 @@ namespace Domain\Dfr\Commands;
 
 use Domain\Dfr\Actions\CompactFile;
 use Domain\Dfr\Actions\EncodeJson;
+use Domain\Dfr\Actions\FirstHeading;
+use Domain\Dfr\Actions\ListThings;
+use Domain\Dfr\Actions\NextTodoItem;
 use Domain\Dfr\Actions\OrderedFiles;
+use Domain\Dfr\Actions\ReadThing;
 use Domain\Dfr\Actions\RunOnThing;
 use Domain\Dfr\Actions\SplitFrontmatter;
 use Domain\Dfr\Actions\ThingProjects;
@@ -30,6 +34,10 @@ class ReadAllCommand extends Command
         private EncodeJson $encodeJson,
         private ThingProjects $thingProjects,
         private CompactFile $compactFile,
+        private FirstHeading $firstHeading,
+        private ReadThing $readThing,
+        private ListThings $listThings,
+        private NextTodoItem $nextTodoItem,
     ) {
         parent::__construct();
     }
@@ -41,6 +49,7 @@ class ReadAllCommand extends Command
             $sections = [];
             $files = [];
             $anyCompacted = false;
+            $folders = [];
 
             foreach (($this->orderedFiles)($thing) as $fileName) {
                 $content = (string) file_get_contents("$thing->folder/$fileName");
@@ -49,6 +58,17 @@ class ReadAllCommand extends Command
                 $files[] = $onlyFrontmatter
                     ? ['file' => $fileName, 'frontmatter' => $document->frontmatter]
                     : ['file' => $fileName, 'frontmatter' => $document->frontmatter, 'body' => $document->body];
+
+                // A file in a folder shows as one line in the list of its folder, at the place of the first file of the folder.
+                if (! $onlyFrontmatter && str_contains($fileName, '/')) {
+                    $folder = dirname($fileName).'/';
+                    $heading = ($this->firstHeading)($content);
+                    $folders[$folder] ??= count($sections);
+                    $sections[$folders[$folder]] = ($sections[$folders[$folder]] ?? "==> $folder (folder) <==\n")
+                        .$fileName.($heading === null ? '' : ": $heading")."\n";
+
+                    continue;
+                }
 
                 $header = $fileName;
 
@@ -71,6 +91,12 @@ class ReadAllCommand extends Command
                 return 0;
             }
 
+            if (! $onlyFrontmatter) {
+                $parentGoal = $this->parentGoal($thing);
+                $children = $this->children($thing);
+                $sections = [...($parentGoal === null ? [] : [$parentGoal]), ...$sections, ...($children === null ? [] : [$children])];
+            }
+
             $projects = ($this->thingProjects)($thing);
 
             if ($projects !== []) {
@@ -82,9 +108,50 @@ class ReadAllCommand extends Command
                 $this->output->write("(compacted) marks a cut file. Run `dfr $thing->id read FILE` to see all of it.\n\n", false, OutputInterface::OUTPUT_RAW);
             }
 
+            if ($folders !== []) {
+                $this->output->write("A folder shows only its files. Run `dfr $thing->id read FOLDER/` to see all of them.\n\n", false, OutputInterface::OUTPUT_RAW);
+            }
+
             $this->output->write(implode("\n", $sections), false, OutputInterface::OUTPUT_RAW);
 
             return 0;
         });
+    }
+
+    /**
+     * The goal.md of the parent, so that a child knows the goal of the whole work.
+     */
+    public function parentGoal(Thing $thing): ?string
+    {
+        $parent = $thing->parent === null ? null : ($this->readThing)($thing->parent);
+
+        if ($parent === null || ! is_file("$parent->folder/goal.md")) {
+            return null;
+        }
+
+        // ponytail: a cut parent goal shows "(compacted)", and the reader runs `dfr PARENT_ID read goal.md` for all of it.
+        $compacted = ($this->compactFile)($parent, 'goal.md');
+
+        return "==> goal.md of the parent $parent->id".($compacted->compacted ? ' (compacted)' : '')." <==\n"
+            .($compacted->text === '' ? '' : rtrim($compacted->text, "\n")."\n");
+    }
+
+    /**
+     * One line for each child: the ID, the name and the next todo item. The files of the children are not shown.
+     */
+    public function children(Thing $thing): ?string
+    {
+        $lines = [];
+
+        foreach (($this->listThings)() as $other) {
+            if ($other->parent !== $thing->id) {
+                continue;
+            }
+
+            $next = ($this->nextTodoItem)($other);
+            $lines[] = "$other->id $other->name".($next === null ? '' : ": $next")."\n";
+        }
+
+        return $lines === [] ? null : "==> children <==\n".implode('', $lines);
     }
 }

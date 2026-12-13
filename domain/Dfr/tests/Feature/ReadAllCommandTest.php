@@ -179,3 +179,30 @@ it('shows the first 30 and the last 30 lines of the last session of a long work.
             ."(1 older session left out.)\n2026-11-03T10:00:00Z session 2\n".implode("\n", array_slice($lines, 0, 28))
             ."\n… (41 lines left out)\n".implode("\n", array_slice($lines, -30))."\n");
 });
+
+it('shows the goal of the parent before the files of a child', function () {
+    $parent = $this->init('parent');
+    $this->dfr([$parent, 'write', 'goal.md', 'the big goal']);
+    $this->dfr([$parent, 'write', 'plan.md', 'the big plan']);
+    $child = $this->init('child');
+    $this->dfr([$child, 'parent', $parent]);
+    $this->dfr([$child, 'write', 'plan.md', 'the plan']);
+
+    expect($this->dfr([$child, 'read:all'])->getOutput())
+        ->toBe("==> goal.md of the parent $parent <==\nthe big goal\n\n==> plan.md <==\nthe plan\n");
+});
+
+it('lists the children of a parent with their next todo item after the files', function () {
+    $parent = $this->init('parent');
+    $this->dfr([$parent, 'write', 'goal.md', 'the big goal']);
+    $first = $this->init('first task');
+    $this->dfr([$first, 'parent', $parent]);
+    $this->dfr([$first, 'write', 'todo.md'], "- [x] done\n- [ ] next one\n");
+    $second = $this->init('second task');
+    $this->dfr([$second, 'parent', $parent]);
+    $grandchild = $this->init('grandchild');
+    $this->dfr([$grandchild, 'parent', $first]);
+
+    expect($this->dfr([$parent, 'read:all'])->getOutput())
+        ->toBe("==> goal.md <==\nthe big goal\n\n==> children <==\n$first first task: next one\n$second second task\n");
+});

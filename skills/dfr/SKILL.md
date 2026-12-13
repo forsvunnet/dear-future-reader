@@ -48,6 +48,10 @@ Read all of the output before you do other work. Then continue from the next ste
 
 `read:all` cuts long files and marks each with `(compacted)` in its header. It shows the first 5 rows of a table, the last 5 lines of a log, and the first and last 30 lines of a long Markdown file or a long last session of `work.log`. It leaves out a file larger than 20 KB. Read a cut file with `dfr $ID read FILE` only when the work needs it.
 
+`read:all` shows only the file names and the first headings of the files in a folder. Read the folder of your current step with `dfr $ID read FOLDER/`, for example `dfr $ID read research/`. Read other folders only when the work needs them.
+
+When the thing has a parent, `read:all` first shows `goal.md` of the parent. When the thing has children, it ends with one line for each child: the ID, the name and the next todo item. Continue a child with `dfr CHILD_ID read:all` only when the work is about that child.
+
 The first line of the output can name the projects of the thing. A project is the folder of a git repository. Work in those folders.
 
 When the user gives no ID and no hook names a thing, make a new thing:
@@ -66,6 +70,18 @@ Use `dfr list` and `dfr search [TEXT]` only when the user asks you to find a thi
 
 Shell variables do not stay between Bash calls. Write the ID itself in each command.
 
+## Split a thing
+
+A thing is one task. When a new task appears during the work, split the thing. A new task has its own goal and can go on in its own sessions.
+
+1. Make a parent for the whole work: `dfr init "name of the whole work"`.
+2. Make the current thing a child of it: `dfr $ID parent PARENT_ID`.
+3. Make a child for the new task: `dfr init "name of the task" --parent PARENT_ID`.
+4. Write the goal of the whole work in `goal.md` of the parent.
+5. Move the files that serve more than one task, like reference facts, to the parent. Archive them in the child.
+
+When the current thing already has a parent, add the new task as a child of that parent. Skip steps 1 and 2.
+
 ## Side sessions
 
 A side session is always a child of the thing of this session. Put the line `dfr parent $ID` in the brief of each side session. The hook then makes a child thing for it.
@@ -76,12 +92,14 @@ A change makes the state of something outside the conversation different. An inq
 
 A change goes through align, research, plan, apply and verify. An inquiry goes through align, research and answer. Write the result of each step in the thing:
 
+Keep `goal.md`, `plan.md`, `todo.md` and `work.log` at the root of the thing, so each session sees them. Put the files of the other steps in a folder for the step: `research/`, `apply/`, `verify/`. Write a file into a folder with its path, like `dfr $ID write research/facts.md`.
+
 - Align: the requirement that verify can check, in `goal.md`. For an inquiry, the question in `question.md`.
-- Research: the current state in `files.md`, `facts.md` or `current-behaviour.md`. Write the before state in `verify.md`.
-- Plan: `plan.md`, the steps in `todo.md` and the blast radius in `blast-radius.md`.
-- Apply: each edited file in `edited-files.md`.
-- Verify: the after state in `verify.md`, next to the before state.
-- Answer: `findings.md`.
+- Research: the current state in `research/files.md`, `research/facts.md` or `research/current-behaviour.md`. Write the before state in `verify/verify.md`.
+- Plan: `plan.md`, the steps in `todo.md` and the blast radius in `research/blast-radius.md`.
+- Apply: each edited file in `apply/edited-files.md`.
+- Verify: the after state in `verify/verify.md`, next to the before state.
+- Answer: `findings.md`, at the root.
 
 ## Files
 

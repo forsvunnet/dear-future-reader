@@ -16,10 +16,12 @@ class ArchiveFile
 {
     public function __invoke(Thing $thing, string $fileName): void
     {
+        // A file in a folder, like "plan/plan.md", keeps its folder in the archive.
         $archive = "$thing->folder/.archive";
+        $folder = dirname("$archive/$fileName");
 
-        if (! is_dir($archive) && ! mkdir($archive) && ! is_dir($archive)) {
-            throw new RuntimeException("Could not make the folder $archive.");
+        if (! is_dir($folder) && ! mkdir($folder, recursive: true) && ! is_dir($folder)) {
+            throw new RuntimeException("Could not make the folder $folder.");
         }
 
         $extension = pathinfo($fileName, PATHINFO_EXTENSION);

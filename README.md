@@ -94,6 +94,7 @@ A thing has one parent at most. The parent must not be the thing itself, or a ch
 
 ```shell
 dfr $ID read [FILENAME]   # Show one file.
+dfr $ID read [FOLDER]/    # Show all files of a folder.
 dfr $ID read:all          # Show the content of all files, in order.
 dfr $ID read:all --fm     # Show only the frontmatter of each file. Also --frontmatter.
 ```
@@ -108,6 +109,10 @@ When the thing has projects, `read:all` starts with a line like `Projects: /path
 - A Markdown file longer than 60 lines: the first 30 lines, a line that says how many lines it left out, and the last 30 lines.
 - Each file that is still larger than 20 KB, like a data export: only the size.
 
+`read:all` shows a folder as a list: the name of each file in it and its first `# ` heading, under a header like `==> plan/ (folder) <==`. When the thing has a folder, the output starts with one line that gives the `read FOLDER/` command. `read:all --json` and `read:all --fm` show the files in folders as other files.
+
+When the thing has a parent with a `goal.md`, `read:all` first shows that file, under a header like `==> goal.md of the parent abc <==`. When the thing has children, `read:all` ends with a `==> children <==` section: one line for each child, with the ID, the name and the first todo item that is not ticked.
+
 The header of a cut file ends with `(compacted)`, like `==> notes.md (compacted) <==`. When `read:all` cuts a file, the output starts with one line that gives the `read` command. `read FILE` shows all of a file. `read:all --json` shows all files in full.
 
 ### Write
@@ -120,7 +125,7 @@ dfr $ID write:prepend [FILENAME]  # Same as write, but adds to the start of the 
 
 The filename is required. The content comes from the arguments or from a pipe. The arguments become one line, with a space between each argument. With arguments, dfr does not read the pipe.
 
-A filename must not contain `/` or start with `.`.
+A filename can have one folder, like `plan/plan.md`. `write` makes the folder. No part of the name can start with `.`. `files:archive` keeps the folder in the archive, like `.archive/plan/plan.md`.
 
 ### Work log
 

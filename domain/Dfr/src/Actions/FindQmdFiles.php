@@ -20,6 +20,13 @@ class FindQmdFiles
      */
     public function __invoke(): array
     {
-        return [...(glob($this->thingsRoot->path.'/*/*.md') ?: []), ...(glob($this->thingsRoot->path.'/*/*.log') ?: [])];
+        $files = [];
+
+        // The context files of a thing, and the files in its folders. glob skips the dot folders, like .archive.
+        foreach (['/*/*.md', '/*/*.log', '/*/*/*.md', '/*/*/*.log'] as $pattern) {
+            $files = [...$files, ...(glob($this->thingsRoot->path.$pattern) ?: [])];
+        }
+
+        return $files;
     }
 }

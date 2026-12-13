@@ -38,7 +38,7 @@ it('fails on a filename that is a path or starts with a dot', function (string $
 
     expect($process->getExitCode())->toBe(1)
         ->and($process->getErrorOutput())->toContain('is not a valid filename');
-})->with(['../escape.md', 'sub/plan.md', '.thing.json']);
+})->with(['../escape.md', 'a/b/plan.md', '.thing.json']);
 
 it('keeps the files of writes that run at the same time', function () {
     $id = $this->init();

@@ -33,7 +33,7 @@ class WritePrependCommand extends Command
         return ($this->runOnThing)($this, $this->argument('id'), function (Thing $thing) {
             $fileName = $this->argument('file');
             if (! ($this->validFileName)($fileName)) {
-                $this->output->getErrorStyle()->writeln("$fileName is not a valid filename. It must not contain \"/\" or start with \".\".");
+                $this->output->getErrorStyle()->writeln("$fileName is not a valid filename. It can have one folder, like \"plan/plan.md\". No part can start with \".\".");
 
                 return 1;
             }
