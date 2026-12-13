@@ -8,6 +8,7 @@
             <span class="dfr-muted shrink-0">{{ $thing->id }}</span>
             <button type="button" x-data x-on:click="copyText(@js('dfr ' . $thing->id))" class="dfr-button shrink-0">Copy</button>
             <button type="button" wire:click="openFolder" class="dfr-button shrink-0" title="Open the folder of the thing in Finder">Finder</button>
+            <button type="button" x-data x-on:click="copyText(@js($thing->folder))" class="dfr-button shrink-0" title="Copy the absolute path of the folder of the thing">Copy path</button>
         </header>
 
         <div class="px-4 py-6">
