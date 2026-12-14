@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Dfr\Livewire;
 
-use Domain\Dfr\Actions\ListThings;
+use Domain\Dfr\Actions\GroupMeaningMatches;
 use Domain\Dfr\Contracts\SearchByMeaning;
 use Domain\Dfr\Data\MeaningMatch;
+use Domain\Dfr\Enums\MeaningSource;
 use Domain\Dfr\ValueObjects\Qmd;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -36,7 +37,7 @@ class MeaningSearch extends Component
         $this->started = true;
     }
 
-    public function render(Qmd $qmd, SearchByMeaning $searchByMeaning, ListThings $listThings): View
+    public function render(Qmd $qmd, SearchByMeaning $searchByMeaning, GroupMeaningMatches $groupMeaningMatches): View
     {
         if ($qmd->path === null) {
             return view('dfr::meaning-search', ['installed' => false]);
@@ -44,12 +45,6 @@ class MeaningSearch extends Component
 
         if (! $this->started) {
             return view('dfr::meaning-search', ['installed' => true, 'groups' => null, 'error' => null]);
-        }
-
-        $names = [];
-
-        foreach ($listThings() as $thing) {
-            $names[$thing->id] = $thing->name;
         }
 
         $matches = $this->lastSearch();
@@ -65,17 +60,7 @@ class MeaningSearch extends Component
             }
         }
 
-        // The matches of one thing go together, in the order of the best match of each thing.
-        $groups = [];
-
-        foreach ($matches as $match) {
-            // The index can still hold a thing that is gone.
-            if (isset($names[$match->thingId])) {
-                $groups[$match->thingId][] = $match;
-            }
-        }
-
-        return view('dfr::meaning-search', ['installed' => true, 'groups' => $groups, 'names' => $names, 'error' => $error]);
+        return view('dfr::meaning-search', ['installed' => true, 'groups' => $groupMeaningMatches($matches), 'error' => $error]);
     }
 
     /**
@@ -87,7 +72,7 @@ class MeaningSearch extends Component
     {
         session()->put('dfr.meaning', [
             'text' => $this->text,
-            'matches' => array_map(fn (MeaningMatch $match) => [$match->thingId, $match->file, $match->line, $match->text, $match->score], $matches),
+            'matches' => array_map(fn (MeaningMatch $match) => [$match->owner, $match->file, $match->line, $match->text, $match->score, $match->source->value], $matches),
         ]);
     }
 
@@ -108,12 +93,14 @@ class MeaningSearch extends Component
 
         foreach (data_get($last, 'matches') as $match) {
             // A session from an older version of the app can hold another shape.
-            if (! is_array($match) || ! is_string($match[0] ?? null) || ! is_string($match[1] ?? null) || ! is_int($match[2] ?? null) || ! is_string($match[3] ?? null) || ! is_numeric($match[4] ?? null)) {
+            $source = is_array($match) && is_string($match[5] ?? null) ? MeaningSource::tryFrom($match[5]) : null;
+
+            if ($source === null || ! is_string($match[0] ?? null) || ! is_string($match[1] ?? null) || ! is_int($match[2] ?? null) || ! is_string($match[3] ?? null) || ! is_numeric($match[4] ?? null)) {
                 return null;
             }
 
             // JSON gives a score of 1.0 back as 1.
-            $matches[] = new MeaningMatch($match[0], $match[1], $match[2], $match[3], (float) $match[4]);
+            $matches[] = new MeaningMatch($source, $match[0], $match[1], $match[2], $match[3], (float) $match[4]);
         }
 
         return $matches;

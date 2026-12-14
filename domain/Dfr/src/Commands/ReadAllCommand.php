@@ -8,9 +8,9 @@ use Domain\Dfr\Actions\CompactFile;
 use Domain\Dfr\Actions\EncodeJson;
 use Domain\Dfr\Actions\FirstHeading;
 use Domain\Dfr\Actions\ListThings;
+use Domain\Dfr\Actions\MatchingFacts;
 use Domain\Dfr\Actions\NextTodoItem;
 use Domain\Dfr\Actions\OrderedFiles;
-use Domain\Dfr\Actions\ReadFacts;
 use Domain\Dfr\Actions\ReadThing;
 use Domain\Dfr\Actions\RunOnThing;
 use Domain\Dfr\Actions\SplitFrontmatter;
@@ -39,7 +39,7 @@ class ReadAllCommand extends Command
         private ReadThing $readThing,
         private ListThings $listThings,
         private NextTodoItem $nextTodoItem,
-        private ReadFacts $readFacts,
+        private MatchingFacts $matchingFacts,
     ) {
         parent::__construct();
     }
@@ -184,10 +184,8 @@ class ReadAllCommand extends Command
     {
         $lines = [];
 
-        foreach (($this->readFacts)() as $fact) {
-            if (array_intersect($fact->tags, $thing->tags) !== []) {
-                $lines[] = $fact->name.($fact->heading === null ? '' : ": $fact->heading")."\n";
-            }
+        foreach (($this->matchingFacts)($thing) as $fact) {
+            $lines[] = $fact->name.($fact->heading === null ? '' : ": $fact->heading")."\n";
         }
 
         return $lines === [] ? null : '==> shared facts for the tags '.implode(', ', $thing->tags)." <==\n".implode('', $lines);

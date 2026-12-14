@@ -7,6 +7,7 @@ namespace Domain\Dfr\Livewire;
 use Domain\Dfr\Actions\LastActive;
 use Domain\Dfr\Actions\ListThings;
 use Domain\Dfr\Actions\ProjectsByRecentActivity;
+use Domain\Dfr\Actions\SearchFacts;
 use Domain\Dfr\Actions\SearchThings;
 use Domain\Dfr\Actions\SortAsTree;
 use Domain\Dfr\Actions\SortByRecentActivity;
@@ -57,21 +58,24 @@ class ThingList extends Component
         session()->forget('dfr.project');
     }
 
-    public function render(ListThings $listThings, LastActive $lastActive, SortByRecentActivity $sortByRecentActivity, SortAsTree $sortAsTree, ThingProjects $thingProjects, ProjectsByRecentActivity $projectsByRecentActivity, SearchThings $searchThings, ThingStars $thingStars): View
+    public function render(ListThings $listThings, LastActive $lastActive, SortByRecentActivity $sortByRecentActivity, SortAsTree $sortAsTree, ThingProjects $thingProjects, ProjectsByRecentActivity $projectsByRecentActivity, SearchThings $searchThings, SearchFacts $searchFacts, ThingStars $thingStars): View
     {
         if (trim($this->search) !== '') {
             // The session keeps the search text, so a failed search must not break every page.
             try {
                 $results = $searchThings($this->search);
+                $facts = $searchFacts($this->search);
                 $error = null;
             } catch (RuntimeException $exception) {
                 $results = [];
+                $facts = [];
                 $error = $exception->getMessage();
             }
 
             return view('dfr::thing-list', [
                 'level' => 'search',
                 'results' => $results,
+                'facts' => $facts,
                 'error' => $error,
             ]);
         }

@@ -9,6 +9,7 @@ use Domain\Dfr\Contracts\ReadSessionTitle;
 use Domain\Dfr\Contracts\RevealFile;
 use Domain\Dfr\Livewire\ThingList;
 use Domain\Dfr\Livewire\ThingPage;
+use Domain\Dfr\ValueObjects\FactsRoot;
 use Domain\Dfr\ValueObjects\ThingsRoot;
 use Illuminate\Foundation\Console\ServeCommand;
 use Livewire\Livewire;
@@ -17,6 +18,7 @@ use Symfony\Component\Process\Process;
 beforeEach(function () {
     // The dfr script reads the things from the temporary home folder. The Web UI must read the same folder.
     $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr/things"));
+    $this->app->instance(FactsRoot::class, new FactsRoot("$this->home/.dfr/facts"));
     $this->app->instance(ReadSessionTitle::class, new ReadSessionTitleFromClaudeCode("$this->home/.claude"));
 });
 
@@ -654,7 +656,7 @@ it('says so when no thing matches the search', function () {
 
     Livewire::test(ThingList::class)
         ->set('search', 'nothing')
-        ->assertSee('No thing contains all the words.');
+        ->assertSee('No thing or shared fact contains all the words.');
 });
 
 it('shows the error in the sidebar when the search fails', function () {

@@ -6,10 +6,11 @@ namespace Domain\Dfr\Actions;
 
 use Domain\Dfr\Contracts\SearchByMeaning;
 use Domain\Dfr\Data\MeaningMatch;
+use Domain\Dfr\Enums\MeaningSource;
 use RuntimeException;
 
 /**
- * Searches the QMD index of the things with `qmd query`.
+ * Searches the QMD index of the things and the shared facts with `qmd query`.
  */
 class SearchByMeaningWithQmd implements SearchByMeaning
 {
@@ -20,7 +21,8 @@ class SearchByMeaningWithQmd implements SearchByMeaning
     public function __invoke(string $text): array
     {
         // The rerank makes the query take about ten seconds, but without it the score is only 1 divided by the rank.
-        $results = json_decode(($this->runQmd)(['query', $text, '--format', 'json', '-n', '20', '-c', 'things']), true);
+        // The index of dfr holds only the collections "things" and "facts", so the query needs no collection filter.
+        $results = json_decode(($this->runQmd)(['query', $text, '--format', 'json', '-n', '20']), true);
 
         if (! is_array($results)) {
             throw new RuntimeException('qmd gave no JSON.');
@@ -34,15 +36,34 @@ class SearchByMeaningWithQmd implements SearchByMeaning
             $snippet = data_get($result, 'snippet');
             $score = data_get($result, 'score');
 
-            // The file is like qmd://things/abc/plan.md?index=dfr. The first folder is the thing ID.
-            if (! is_string($file) || ! preg_match('#^qmd://things/([^/]+)/([^/?]+)#', $file, $parts)) {
+            $match = is_string($file) ? $this->sourceOf($file) : null;
+
+            if ($match === null) {
                 continue;
             }
 
-            $matches[] = new MeaningMatch($parts[1], $parts[2], is_int($line) ? $line : 1, is_string($snippet) ? $this->snippetText($snippet) : '', is_int($score) || is_float($score) ? (float) $score : 0.0);
+            $matches[] = new MeaningMatch($match[0], $match[1], $match[2], is_int($line) ? $line : 1, is_string($snippet) ? $this->snippetText($snippet) : '', is_int($score) || is_float($score) ? (float) $score : 0.0);
         }
 
         return $matches;
+    }
+
+    /**
+     * The source, the owner and the filename of a qmd file, like qmd://things/abc/research/facts.md?index=dfr or qmd://facts/sap.md?index=dfr.
+     *
+     * @return array{MeaningSource, string, string}|null
+     */
+    private function sourceOf(string $file): ?array
+    {
+        if (preg_match('#^qmd://things/([^/]+)/([^?]+)#', $file, $parts) === 1) {
+            return [MeaningSource::Thing, $parts[1], $parts[2]];
+        }
+
+        if (preg_match('#^qmd://facts/(([^/?]+)\.md)#', $file, $parts) === 1) {
+            return [MeaningSource::Fact, $parts[2], $parts[1]];
+        }
+
+        return null;
     }
 
     /**

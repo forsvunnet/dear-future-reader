@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Dfr\Actions;
 
+use Domain\Dfr\ValueObjects\FactsRoot;
 use Domain\Dfr\ValueObjects\ThingsRoot;
 
 /**
- * Finds the files that the QMD index takes: the .md and .log files in the folder of each thing. This is the mask of MakeQmdIndex.
+ * Finds the files that the QMD index takes: the .md and .log files in the folder of each thing and in its folders, and the shared facts. This is the mask of MakeQmdIndex.
  */
 class FindQmdFiles
 {
     public function __construct(
         private ThingsRoot $thingsRoot,
+        private FactsRoot $factsRoot,
     ) {}
 
     /**
@@ -27,6 +29,6 @@ class FindQmdFiles
             $files = [...$files, ...(glob($this->thingsRoot->path.$pattern) ?: [])];
         }
 
-        return $files;
+        return [...$files, ...(glob($this->factsRoot->path.'/*.md') ?: [])];
     }
 }

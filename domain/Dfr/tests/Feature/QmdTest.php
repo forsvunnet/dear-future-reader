@@ -8,12 +8,14 @@ use Domain\Dfr\Livewire\MeaningSearch;
 use Domain\Dfr\Livewire\ThingList;
 use Domain\Dfr\Livewire\ToolsModal;
 use Domain\Dfr\ValueObjects\Qmd;
+use Domain\Dfr\ValueObjects\FactsRoot;
 use Domain\Dfr\ValueObjects\QmdEmbedFiles;
 use Domain\Dfr\ValueObjects\ThingsRoot;
 use Livewire\Livewire;
 
 beforeEach(function () {
     $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr/things"));
+    $this->app->instance(FactsRoot::class, new FactsRoot("$this->home/.dfr/facts"));
     $this->app->instance(QmdEmbedFiles::class, new QmdEmbedFiles("$this->home/embed.pid", "$this->home/embed.log"));
 });
 
@@ -48,7 +50,7 @@ it('shows the things and files that QMD finds, and skips the things that are gon
         ->assertSee('The login form sends the password.')
         ->assertDontSee('Old text');
 
-    expect(file_get_contents("$qmd.args"))->toBe("--index dfr query how do people sign in --format json -n 20 -c things\n");
+    expect(file_get_contents("$qmd.args"))->toBe("--index dfr query how do people sign in --format json -n 20\n");
 });
 
 it('runs qmd with the node that the app found, also when node is not on the PATH of the web server', function () {
@@ -158,7 +160,9 @@ it('shows the state of the index next to each button', function () {
 
         Collections
           things (qmd://things/)
-            Pattern:  */*.{md,log}
+            Pattern:  **/*.{md,log}
+          facts (qmd://facts/)
+            Pattern:  *.md
         TEXT;
     fakeQmd($this->home, "[ \"\$3\" = status ] && cat <<'EOF'\n$status\nEOF\nexit 0");
     $fileCount = count(glob($this->thingFolder($id).'/*.{md,log}', GLOB_BRACE) ?: []);
@@ -188,7 +192,41 @@ it('makes the index over the context files of the things', function () {
         ->call('makeIndex')
         ->assertSee('Indexed 3 files');
 
-    expect(file_get_contents("$qmd.args"))->toContain("--index dfr collection add $this->home/.dfr/things --name things --mask */*.{md,log}\n");
+    expect(file_get_contents("$qmd.args"))->toContain("--index dfr collection add $this->home/.dfr/things --name things --mask **/*.{md,log}\n")
+        ->and(file_get_contents("$qmd.args"))->toContain("--index dfr collection add $this->home/.dfr/facts --name facts --mask *.md\n")
+        ->and(is_dir("$this->home/.dfr/facts"))->toBeTrue();
+});
+
+it('adds only the facts collection to an index that has the things', function () {
+    $qmd = fakeQmd($this->home, "[ \"\$3\" = status ] && printf 'Collections\\n  things (qmd://things/)\\n'; exit 0");
+
+    Livewire::test(ToolsModal::class)
+        ->call('show')
+        ->assertSee('The index is not made.')
+        ->call('makeIndex');
+
+    expect(file_get_contents("$qmd.args"))->toContain('--name facts')
+        ->and(file_get_contents("$qmd.args"))->not->toContain('--name things');
+});
+
+it('shows the shared facts and the files in folders that QMD finds', function () {
+    $id = $this->init('Gift cards');
+    $this->dfr(['fact:write', 'sap', '--tag', 'sap'], "# SAP gift cards\n");
+    $json = json_encode([
+        ['score' => 0.9, 'file' => 'qmd://facts/sap.md?index=dfr', 'line' => 1, 'snippet' => 'Block a card in ZSD_GIFT_MON.'],
+        ['score' => 0.8, 'file' => "qmd://things/$id/research/facts.md?index=dfr", 'line' => 2, 'snippet' => 'The balance is 0.'],
+        ['score' => 0.7, 'file' => 'qmd://facts/gone.md?index=dfr', 'line' => 1, 'snippet' => 'Old fact'],
+    ]);
+    fakeQmd($this->home, "cat <<'EOF'\n$json\nEOF");
+
+    Livewire::test(MeaningSearch::class, ['text' => 'block a gift card'])
+        ->call('start')
+        ->assertSee('SAP gift cards')
+        ->assertSee('fact sap · 1 part')
+        ->assertSee('sap.md:1 · score 0.90')
+        ->assertSee(route('dfr.fact', 'sap'))
+        ->assertSee('research/facts.md:2 · score 0.80')
+        ->assertDontSee('Old fact');
 });
 
 it('shows the error of a failed index action', function () {

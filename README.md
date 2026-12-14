@@ -80,7 +80,7 @@ A thing relates to projects. A project is a git repository: the repository where
 
 The things where the name contains all the words come first. Then the things with the most matched lines come first.
 
-For each thing, `search` shows a line with the ID and the name. Then it shows one line for each line that contains a word: the ID, the filename, the line number and the line. A tab is between the columns. `search --json` gives each thing with its matches.
+For each thing, `search` shows a line with the ID and the name. Then it shows one line for each line that contains a word: the ID, the filename, the line number and the line. A tab is between the columns. After the things, `search` shows the shared facts that contain all the words in the file, the name or the tags. The first column of a fact is `fact:NAME`, and the first line gives its first heading. `search --json` gives `things`, each thing with its matches, and `facts`, each fact with its matches.
 
 `log` shows one command on each line: the time in UTC, the session, the exit code and the command, with a tab between them. A failed command is in the log too. `init` is not in the log.
 
@@ -272,15 +272,16 @@ Then open http://localhost:8000. Run `npm run build` first if `public/build/` do
 - The sidebar lists the things as a tree, with the ID, the name and the time of the last command. The most recently active thing is first. A parent moves up when one of its children is active. The sidebar updates every 30 seconds.
 - Each thing in the sidebar shows its hotness as 0 to 4 stars. The hottest of all things has 4 stars. The hotness comes from the recent commands, the recent and active sessions and the Markdown files. See `ThingHeat`.
 - The sidebar shows the folder names of the projects of each thing.
-- The search box at the top of the sidebar finds things in all projects, the same as `dfr search`. The results show the first lines that match in each thing. The search text stays when you open a result.
-- Under the search results, **Search with QMD** searches the things by meaning. It takes about ten seconds, so it runs only when you click it. Each result shows a score from 0 to 1 for how well it fits. The button shows only when `qmd` is installed.
+- The **Facts** button at the top of the sidebar opens the list of all shared facts. The page of a fact shows its tags and its body as Markdown. The Web UI does not change facts.
+- The search box at the top of the sidebar finds things in all projects and shared facts, the same as `dfr search`. The results show the first lines that match in each thing and each fact. The search text stays when you open a result.
+- Under the search results, **Search with QMD** searches the things and the shared facts by meaning. It takes about ten seconds, so it runs only when you click it. Each result shows a score from 0 to 1 for how well it fits. The button shows only when `qmd` is installed.
 - The cog in the bottom right of each page opens the search tools. It shows where `rg` and `qmd` are and their versions. It also shows the status of the QMD index and has these buttons:
-  - **Make index** adds the things to the QMD index and indexes the files. Click it once.
+  - **Make index** adds the things and the shared facts to the QMD index, as the collections `things` and `facts`, and indexes the files. Click it once. On an index that has only `things`, it adds `facts`.
   - **Update** indexes the new and changed files.
   - **Embed** makes the vectors for the search by meaning. It runs in the background, and the modal shows its progress.
 
-The things have their own QMD index, `dfr`. Your default QMD index stays as it is. Archived files are not in the index.
-- The page of a thing shows the full paths of its projects.
+The things have their own QMD index, `dfr`. Your default QMD index stays as it is. The index takes the files in the folders of a thing too. Archived files are not in the index.
+- The page of a thing shows the full paths of its projects, its tags and links to the shared facts that match its tags.
 - The page of a thing shows its context files in order. Archived files do not show. The type of a file sets how it shows:
   - `.md`: the body as Markdown, and the frontmatter as YAML.
   - `.log`: plain text.

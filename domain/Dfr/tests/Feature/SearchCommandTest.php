@@ -43,7 +43,7 @@ it('shows the things with a name match first, then the things with the most matc
 
     $ids = array_map(
         fn (array $result) => $result['id'],
-        json_decode($this->dfr(['search', 'login', '--json'])->getOutput(), true),
+        json_decode($this->dfr(['search', 'login', '--json'])->getOutput(), true)['things'],
     );
 
     expect($ids)->toBe([$named, $many, $few]);
@@ -69,7 +69,7 @@ it('shows the matches as JSON, grouped by thing', function () {
     $this->dfr([$id, 'write', 'plan.md', 'login page']);
 
     expect(json_decode($this->dfr(['search', 'login', '--json'])->getOutput(), true))
-        ->toBe([['id' => $id, 'name' => 'thing', 'matches' => [['file' => 'plan.md', 'line' => 1, 'text' => 'login page']]]]);
+        ->toBe(['things' => [['id' => $id, 'name' => 'thing', 'matches' => [['file' => 'plan.md', 'line' => 1, 'text' => 'login page']]]], 'facts' => []]);
 });
 
 it('shows nothing and exits with 0 when nothing matches', function () {
@@ -86,4 +86,23 @@ it('fails on an empty text', function () {
 
     expect($process->getExitCode())->toBe(1)
         ->and($process->getErrorOutput())->toContain('Give a text to find.');
+});
+
+it('finds the shared facts after the things', function () {
+    $id = $this->init('thing');
+    $this->dfr([$id, 'write', 'plan.md', 'gift card']);
+    $this->dfr(['fact:write', 'sap', '--tag', 'sap'], "# SAP gift cards\n\nBlock a gift card in ZSD_GIFT_MON.\n");
+    $this->dfr(['fact:write', 'other', '--tag', 'other'], "# Other\n");
+
+    expect($this->dfr(['search', 'gift', 'card'])->getOutput())->toBe(
+        "$id\tthing\n$id\tplan.md\t1\tgift card\n"
+        ."fact:sap\tSAP gift cards\nfact:sap\tsap.md\t4\t# SAP gift cards\nfact:sap\tsap.md\t6\tBlock a gift card in ZSD_GIFT_MON.\n",
+    );
+});
+
+it('finds a shared fact by its tags', function () {
+    $this->dfr(['fact:write', 'giftcards', '--tag', 'sap'], "# Gift cards\n");
+
+    expect(json_decode($this->dfr(['search', 'sap', '--json'])->getOutput(), true)['facts'])
+        ->toBe([['name' => 'giftcards', 'heading' => 'Gift cards', 'matches' => [['file' => 'giftcards.md', 'line' => 2, 'text' => 'tags: [sap]']]]]);
 });

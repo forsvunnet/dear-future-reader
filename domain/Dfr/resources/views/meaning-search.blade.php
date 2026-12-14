@@ -13,12 +13,12 @@
                 <p class="px-4 py-2">QMD found nothing. The cog in the bottom right shows the state of the QMD index.</p>
             @else
                 <ul>
-                    @foreach ($groups as $thingId => $matches)
+                    @foreach ($groups as $group)
                         <li class="dfr-line border-b">
-                            <a href="{{ route('dfr.thing', $thingId) }}" class="dfr-sidebar-link block px-4 py-2">
-                                <span class="block">{{ $names[$thingId] }}</span>
-                                <span class="dfr-muted block">{{ $thingId }} · {{ count($matches) }} {{ count($matches) === 1 ? 'part' : 'parts' }}</span>
-                                @foreach ($matches as $match)
+                            <a href="{{ $group->url }}" class="dfr-sidebar-link block px-4 py-2">
+                                <span class="block">{{ $group->title }}</span>
+                                <span class="dfr-muted block">{{ $group->label }} · {{ count($group->matches) }} {{ count($group->matches) === 1 ? 'part' : 'parts' }}</span>
+                                @foreach ($group->matches as $match)
                                     <span class="mt-1 block">
                                         <span class="dfr-muted block">{{ $match->file }}:{{ $match->line }} · score {{ number_format($match->score, 2) }}</span>
                                         {{-- ponytail: three lines keep the list short. QMD cuts the snippet at about 300 characters. --}}

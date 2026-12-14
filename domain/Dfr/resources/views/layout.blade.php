@@ -11,6 +11,7 @@
         <aside class="dfr-line border-b md:sticky md:top-0 md:h-screen md:w-72 md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0">
             <header class="dfr-column-header dfr-line">
                 <a href="{{ route('dfr.things') }}" class="dfr-title">Dear Future Reader</a>
+                <a href="{{ route('dfr.facts') }}" class="dfr-button shrink-0">Facts</a>
             </header>
             @livewire(\Domain\Dfr\Livewire\ThingList::class, ['current' => request()->route('id')])
         </aside>

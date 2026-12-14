@@ -7,8 +7,8 @@
     @if ($level === 'search')
         @if ($error !== null)
             <p role="alert" class="px-4 py-2">The search failed: {{ $error }}</p>
-        @elseif ($results === [])
-            <p class="px-4 py-2">No thing contains all the words.</p>
+        @elseif ($results === [] && $facts === [])
+            <p class="px-4 py-2">No thing or shared fact contains all the words.</p>
         @else
             <ul>
                 @foreach ($results as $result)
@@ -33,6 +33,27 @@
                     </li>
                 @endforeach
             </ul>
+            @if ($facts !== [])
+                <h2 class="dfr-label px-4 pt-4 pb-2">Shared facts</h2>
+                <ul>
+                    @foreach ($facts as $fact)
+                        <li class="dfr-line border-b">
+                            <a href="{{ route('dfr.fact', $fact->name) }}" class="dfr-sidebar-link block px-4 py-2">
+                                <span class="block">{{ $fact->heading ?? $fact->name }}</span>
+                                <span class="dfr-muted block">
+                                    {{ $fact->name }}
+                                    @if ($fact->matches !== [])
+                                        · {{ count($fact->matches) }} {{ count($fact->matches) === 1 ? 'line' : 'lines' }}
+                                    @endif
+                                </span>
+                                @foreach (array_slice($fact->matches, 0, 3) as $match)
+                                    <span class="dfr-muted block truncate" title="{{ $match->text }}">{{ $match->file }}:{{ $match->line }} {{ trim($match->text) }}</span>
+                                @endforeach
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         @endif
         {{-- Each search text gets its own copy, so the QMD results of an old text do not stay. --}}
         @livewire(\Domain\Dfr\Livewire\MeaningSearch::class, ['text' => $search], key('meaning-'.md5($search)))

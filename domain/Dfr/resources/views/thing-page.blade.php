@@ -12,7 +12,7 @@
         </header>
 
         <div class="px-4 py-6">
-            @if ($thing->parent !== null || $projects !== [] || $sessions !== [])
+            @if ($thing->parent !== null || $projects !== [] || $sessions !== [] || $thing->tags !== [])
                 <dl class="mb-6 grid grid-cols-[auto_1fr] gap-x-4">
                     @if ($thing->parent !== null)
                         <dt class="dfr-label">Parent</dt>
@@ -29,6 +29,18 @@
                         <dd>
                             @foreach ($projects as $project)
                                 <span class="block">{{ $project }}</span>
+                            @endforeach
+                        </dd>
+                    @endif
+                    @if ($thing->tags !== [])
+                        <dt class="dfr-label">Tags</dt>
+                        <dd>{{ implode(', ', $thing->tags) }}</dd>
+                    @endif
+                    @if ($facts !== [])
+                        <dt class="dfr-label">Shared facts</dt>
+                        <dd>
+                            @foreach ($facts as $fact)
+                                <a href="{{ route('dfr.fact', $fact->name) }}" class="block">{{ $fact->heading ?? $fact->name }}</a>
                             @endforeach
                         </dd>
                     @endif

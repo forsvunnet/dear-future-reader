@@ -23,6 +23,8 @@ class SearchThings
         private OrderedFiles $orderedFiles,
         private ThingProjects $thingProjects,
         private FindLines $findLines,
+        private SplitSearchWords $splitSearchWords,
+        private ContainsAllWords $containsAllWords,
     ) {}
 
     /**
@@ -30,7 +32,7 @@ class SearchThings
      */
     public function __invoke(string $text): array
     {
-        $words = array_values(array_unique(preg_split('/\s+/u', mb_strtolower(trim($text)), -1, PREG_SPLIT_NO_EMPTY) ?: []));
+        $words = ($this->splitSearchWords)($text);
 
         if ($words === []) {
             return [];
@@ -63,12 +65,12 @@ class SearchThings
             $labels = $name.' '.mb_strtolower(implode(' ', array_map(basename(...), ($this->thingProjects)($thing))));
             $haystack = $labels.' '.mb_strtolower(implode("\n", array_map(fn (SearchMatch $match) => $match->text, $matches)));
 
-            if (! $this->containsAll($haystack, $words)) {
+            if (! ($this->containsAllWords)($haystack, $words)) {
                 continue;
             }
 
             $results[] = new ThingSearchResult($thing->id, $thing->name, $matches);
-            $nameMatches[$thing->id] = $this->containsAll($name, $words);
+            $nameMatches[$thing->id] = ($this->containsAllWords)($name, $words);
         }
 
         // ponytail: two plain rules rank the results. For a better order, give each word a weight by how rare it is.
@@ -93,19 +95,5 @@ class SearchThings
         }
 
         return $matches;
-    }
-
-    /**
-     * @param  list<string>  $words
-     */
-    private function containsAll(string $haystack, array $words): bool
-    {
-        foreach ($words as $word) {
-            if (! str_contains($haystack, $word)) {
-                return false;
-            }
-        }
-
-        return true;
     }
 }

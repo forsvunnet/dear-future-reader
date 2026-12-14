@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Dfr\Livewire;
 
 use Domain\Dfr\Actions\AppendLog;
+use Domain\Dfr\Actions\MatchingFacts;
 use Domain\Dfr\Actions\OrderedFiles;
 use Domain\Dfr\Actions\ParseTodoLists;
 use Domain\Dfr\Actions\ReadTableAsCsv;
@@ -133,6 +134,8 @@ class ThingPage extends Component
 
     private RevealFile $revealFile;
 
+    private MatchingFacts $matchingFacts;
+
     // Livewire makes the component itself, so the dependencies come in through boot instead of the constructor.
     public function boot(
         ReadThing $readThing,
@@ -155,6 +158,7 @@ class ThingPage extends Component
         ReadGitCommitChanges $readGitCommitChanges,
         OpenFolder $openFolder,
         RevealFile $revealFile,
+        MatchingFacts $matchingFacts,
     ): void {
         $this->readThing = $readThing;
         $this->orderedFiles = $orderedFiles;
@@ -176,6 +180,7 @@ class ThingPage extends Component
         $this->readGitCommitChanges = $readGitCommitChanges;
         $this->openFolder = $openFolder;
         $this->revealFile = $revealFile;
+        $this->matchingFacts = $matchingFacts;
     }
 
     public function mount(): void
@@ -454,6 +459,7 @@ class ThingPage extends Component
             'parent' => $thing->parent === null ? null : ($this->readThing)($thing->parent),
             'projects' => ($this->thingProjects)($thing),
             'sessions' => ($this->thingSessions)($thing),
+            'facts' => ($this->matchingFacts)($thing),
             'documents' => $documents,
             'bodies' => $bodies,
             'progress' => $progress,
