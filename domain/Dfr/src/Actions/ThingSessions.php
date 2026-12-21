@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Dfr\Actions;
 
+use Domain\Dfr\Contracts\FindDesktopSession;
 use Domain\Dfr\Contracts\ReadSessionTitle;
 use Domain\Dfr\Data\Thing;
 use Domain\Dfr\Data\ThingSession;
@@ -17,6 +18,7 @@ class ThingSessions
     public function __construct(
         private ReadLog $readLog,
         private ReadSessionTitle $readSessionTitle,
+        private FindDesktopSession $findDesktopSession,
     ) {}
 
     /**
@@ -39,7 +41,8 @@ class ThingSessions
         $sessions = [];
 
         foreach (array_reverse($lastTimes, true) as $id => $time) {
-            $sessions[] = new ThingSession((string) $id, ($this->readSessionTitle)((string) $id), $time);
+            $id = (string) $id;
+            $sessions[] = new ThingSession($id, ($this->readSessionTitle)($id), $time, ($this->findDesktopSession)($id));
         }
 
         return $sessions;

@@ -13,6 +13,7 @@ use Domain\Dfr\Actions\LoadDfrFolder;
 use Domain\Dfr\Actions\OpenFolderInFinder;
 use Domain\Dfr\Actions\ReadGitCommitChangesWithGit;
 use Domain\Dfr\Actions\ReadGitCommitHeaderWithGit;
+use Domain\Dfr\Actions\FindDesktopSessionInClaudeApp;
 use Domain\Dfr\Actions\ReadSessionTitleFromClaudeCode;
 use Domain\Dfr\Actions\RevealFileInFinder;
 use Domain\Dfr\Actions\SearchByMeaningWithQmd;
@@ -59,6 +60,7 @@ use Domain\Dfr\Contracts\FindLines;
 use Domain\Dfr\Contracts\OpenFolder;
 use Domain\Dfr\Contracts\ReadGitCommitChanges;
 use Domain\Dfr\Contracts\ReadGitCommitHeader;
+use Domain\Dfr\Contracts\FindDesktopSession;
 use Domain\Dfr\Contracts\ReadSessionTitle;
 use Domain\Dfr\Contracts\RevealFile;
 use Domain\Dfr\Contracts\SearchByMeaning;
@@ -94,6 +96,11 @@ class DfrServiceProvider extends ServiceProvider
         // Claude Code keeps its files in CLAUDE_CONFIG_DIR, or in ~/.claude when it is not set.
         $this->app->bind(ReadSessionTitle::class, fn () => new ReadSessionTitleFromClaudeCode(
             (string) (getenv('CLAUDE_CONFIG_DIR') ?: getenv('HOME').'/.claude'),
+        ));
+
+        // The Claude desktop app keeps its sessions here on macOS.
+        $this->app->bind(FindDesktopSession::class, fn () => new FindDesktopSessionInClaudeApp(
+            getenv('HOME').'/Library/Application Support/Claude/claude-code-sessions',
         ));
 
         // `php artisan serve` passes only a few env vars to the PHP server. The Web UI needs HOME to find the things, and both to find the Claude Code sessions.

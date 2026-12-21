@@ -52,6 +52,9 @@
                                 <span class="block">
                                     <span title="{{ $session->id }}">{{ $session->title ?? $session->id }}</span>
                                     <time class="dfr-muted" datetime="{{ $session->lastTime }}" title="{{ $session->lastTime }}">{{ $time->diffForHumans() }}</time>
+                                    @if ($session->desktopSession !== null)
+                                        <a href="claude://code/continue?session={{ $session->desktopSession }}" class="dfr-muted">Open in app</a>
+                                    @endif
                                 </span>
                             @endforeach
                         </dd>

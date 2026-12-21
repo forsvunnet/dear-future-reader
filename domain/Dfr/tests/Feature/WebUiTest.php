@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Domain\Dfr\Actions\FindDesktopSessionInClaudeApp;
 use Domain\Dfr\Actions\ReadSessionTitleFromClaudeCode;
+use Domain\Dfr\Contracts\FindDesktopSession;
 use Domain\Dfr\Contracts\FindLines;
 use Domain\Dfr\Contracts\OpenFolder;
 use Domain\Dfr\Contracts\ReadSessionTitle;
@@ -20,6 +22,7 @@ beforeEach(function () {
     $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr/things"));
     $this->app->instance(FactsRoot::class, new FactsRoot("$this->home/.dfr/facts"));
     $this->app->instance(ReadSessionTitle::class, new ReadSessionTitleFromClaudeCode("$this->home/.claude"));
+    $this->app->instance(FindDesktopSession::class, new FindDesktopSessionInClaudeApp("$this->home/claude-code-sessions"));
 });
 
 /**
@@ -626,6 +629,19 @@ it('lists the sessions of a thing under the projects', function () {
         ->assertOk()
         ->assertSeeInOrder(['Projects', realpath($repository), 'Sessions', 'bbb-2', 'Fix the cart'])
         ->assertDontSee('>unknown<', false);
+});
+
+it('links each session that the desktop app knows to the session in the app', function () {
+    $id = $this->init();
+    $this->dfr([$id, 'work:log', 'First.'], env: ['CLAUDE_CODE_SESSION_ID' => 'aaa-1']);
+    $this->dfr([$id, 'work:log', 'Second.'], env: ['CLAUDE_CODE_SESSION_ID' => 'bbb-2']);
+    @mkdir("$this->home/claude-code-sessions/account/org", 0777, true);
+    file_put_contents("$this->home/claude-code-sessions/account/org/local_app-1.json", '{"sessionId":"local_app-1","cliSessionId":"aaa-1","cwd":"/x"}');
+
+    $this->get("/things/$id")
+        ->assertOk()
+        ->assertSee('href="claude://code/continue?session=local_app-1"', false)
+        ->assertDontSee('claude://code/continue?session=bbb-2', false);
 });
 
 it('shows the search results in the sidebar, with the lines that match', function () {
