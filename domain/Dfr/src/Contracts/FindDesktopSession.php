@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Dfr\Contracts;
 
+use Domain\Dfr\Data\DesktopSession;
+
 /**
- * Finds the ID that the Claude desktop app gives to a Claude Code session.
+ * Finds a Claude Code session in the Claude desktop app.
  */
 interface FindDesktopSession
 {
     /**
-     * @return ?string The ID in the app, like "local_298cf282-...". Null when the app does not know the session.
+     * @return ?DesktopSession Null when the app does not know the session.
      */
-    public function __invoke(string $session): ?string;
+    public function __invoke(string $session): ?DesktopSession;
 }

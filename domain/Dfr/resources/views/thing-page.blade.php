@@ -52,8 +52,13 @@
                                 <span class="block">
                                     <span title="{{ $session->id }}">{{ $session->title ?? $session->id }}</span>
                                     <time class="dfr-muted" datetime="{{ $session->lastTime }}" title="{{ $session->lastTime }}">{{ $time->diffForHumans() }}</time>
+                                    @if ($session->desktopSession?->status === \Domain\Dfr\Enums\DesktopSessionStatus::Running)
+                                        <span class="dfr-running">Running</span>
+                                    @elseif ($session->desktopSession?->status === \Domain\Dfr\Enums\DesktopSessionStatus::Archived)
+                                        <span class="dfr-label">Archived</span>
+                                    @endif
                                     @if ($session->desktopSession !== null)
-                                        <a href="claude://code/continue?session={{ $session->desktopSession }}" class="dfr-muted">Open in app</a>
+                                        <a href="claude://code/continue?session={{ $session->desktopSession->id }}" class="dfr-muted">Open in app</a>
                                     @endif
                                 </span>
                             @endforeach

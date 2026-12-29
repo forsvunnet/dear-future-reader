@@ -631,17 +631,26 @@ it('lists the sessions of a thing under the projects', function () {
         ->assertDontSee('>unknown<', false);
 });
 
-it('links each session that the desktop app knows to the session in the app', function () {
+it('links each session that the desktop app knows to the session in the app, with its status', function () {
     $id = $this->init();
     $this->dfr([$id, 'work:log', 'First.'], env: ['CLAUDE_CODE_SESSION_ID' => 'aaa-1']);
     $this->dfr([$id, 'work:log', 'Second.'], env: ['CLAUDE_CODE_SESSION_ID' => 'bbb-2']);
+    $this->dfr([$id, 'work:log', 'Third.'], env: ['CLAUDE_CODE_SESSION_ID' => 'ccc-3']);
+    $this->dfr([$id, 'work:log', 'Fourth.'], env: ['CLAUDE_CODE_SESSION_ID' => 'ddd-4']);
     @mkdir("$this->home/claude-code-sessions/account/org", 0777, true);
-    file_put_contents("$this->home/claude-code-sessions/account/org/local_app-1.json", '{"sessionId":"local_app-1","cliSessionId":"aaa-1","cwd":"/x"}');
+    $writeAppFile = fn (string $app, string $cli, string $more) => file_put_contents(
+        "$this->home/claude-code-sessions/account/org/$app.json",
+        '{"sessionId":"'.$app.'","cliSessionId":"'.$cli.'","cwd":"/x"'.$more.'}',
+    );
+    $writeAppFile('local_idle', 'aaa-1', ',"isArchived":false');
+    $writeAppFile('local_running', 'bbb-2', ',"isArchived":false,"turnOpenAt":1797871442039');
+    $writeAppFile('local_archived', 'ccc-3', ',"isArchived":true');
 
+    // The session that was active last is first.
     $this->get("/things/$id")
         ->assertOk()
-        ->assertSee('href="claude://code/continue?session=local_app-1"', false)
-        ->assertDontSee('claude://code/continue?session=bbb-2', false);
+        ->assertSeeInOrder(['ddd-4', 'ccc-3', 'Archived', 'session=local_archived', 'bbb-2', 'Running', 'session=local_running', 'aaa-1', 'session=local_idle'], false)
+        ->assertDontSee('session=ddd-4', false);
 });
 
 it('shows the search results in the sidebar, with the lines that match', function () {

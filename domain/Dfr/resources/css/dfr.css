@@ -281,6 +281,14 @@
     color: var(--dfr-muted);
 }
 
+/* A session that works on a turn in the Claude desktop app. */
+.dfr-running {
+    padding: 0 0.5ch;
+    background-color: var(--dfr-fill);
+    color: var(--dfr-fill-text);
+    text-transform: uppercase;
+}
+
 /* A .log file. Each line stays a line, and a long line wraps like the other text. */
 .dfr-log {
     white-space: pre-wrap;
