@@ -4,6 +4,12 @@
         <label for="dfr-search" class="sr-only">Search the things</label>
         <input id="dfr-search" type="search" wire:model.live.debounce.300ms="search" placeholder="Search" autocomplete="off" class="dfr-input w-full">
     </div>
+    @if ($level !== 'search')
+        <div role="group" aria-label="Sidebar mode" class="dfr-line flex gap-2 border-b px-4 py-2">
+            <button type="button" wire:click="showMode('active')" aria-pressed="{{ $level === 'active' ? 'true' : 'false' }}" class="dfr-button dfr-mode cursor-pointer">Active</button>
+            <button type="button" wire:click="showMode('projects')" aria-pressed="{{ $level === 'active' ? 'false' : 'true' }}" class="dfr-button dfr-mode cursor-pointer">Projects</button>
+        </div>
+    @endif
     @if ($level === 'search')
         @if ($error !== null)
             <p role="alert" class="px-4 py-2">The search failed: {{ $error }}</p>
@@ -57,6 +63,53 @@
         @endif
         {{-- Each search text gets its own copy, so the QMD results of an old text do not stay. --}}
         @livewire(\Domain\Dfr\Livewire\MeaningSearch::class, ['text' => $search], key('meaning-'.md5($search)))
+    @elseif ($level === 'active')
+        @if ($sessions === [])
+            <p class="px-4 py-2">No session was active in the last 7 days.</p>
+        @else
+            <ul>
+                @foreach ($sessions as $session)
+                    @php($time = \Illuminate\Support\Carbon::createFromTimestamp($session->lastUpdated))
+                    @php($thing = $sessionThings[$session->id])
+                    <li class="dfr-line border-b" wire:key="session-{{ $session->id }}">
+                        <a
+                            href="claude://code/continue?session={{ $session->desktopId }}"
+                            title="Open in the Claude app"
+                            @if ($thing !== null && $thing === $current) aria-current="true" @endif
+                            class="dfr-sidebar-link flex gap-2 px-4 pt-2"
+                        >
+                            <span class="w-3 shrink-0">
+                                @switch ($session->mark)
+                                    @case (\Domain\Dfr\Enums\SessionMark::Decision)
+                                        <span role="img" aria-label="Needs a decision" title="Needs a decision" class="dfr-mark-decision">●</span>
+                                        @break
+                                    @case (\Domain\Dfr\Enums\SessionMark::Unread)
+                                        <span role="img" aria-label="Unread" title="Unread">○</span>
+                                        @break
+                                    @case (\Domain\Dfr\Enums\SessionMark::Running)
+                                        <span role="img" aria-label="Running" title="Running" class="dfr-muted">▶</span>
+                                        @break
+                                @endswitch
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block break-words">{{ $session->title }}</span>
+                                <span class="dfr-muted block">
+                                    <span title="{{ $session->project }}">{{ basename($session->project) }}</span> · <time datetime="{{ $time->toIso8601String() }}" title="{{ $time->toIso8601String() }}">{{ $time->diffForHumans() }}</time>
+                                </span>
+                                @if ($session->question !== null)
+                                    <span class="block break-words">{{ $session->question }}</span>
+                                @endif
+                            </span>
+                        </a>
+                        <div class="dfr-muted pr-4 pb-2 pl-9">
+                            @if ($thing !== null)
+                                <a href="{{ route('dfr.thing', $thing) }}">{{ $thing }}</a>
+                            @endif
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     @elseif ($level === 'projects')
         @if (! $hasThings)
             <p class="px-4 py-2">There are no things. Make one with <code>dfr init "name"</code>.</p>

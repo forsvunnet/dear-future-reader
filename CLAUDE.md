@@ -26,7 +26,7 @@ After the report, update "Current status" below.
 - PHASES.md lists the phases.
 - Phase 0 is done. The decisions are in [doc/decisions.md](doc/decisions.md).
 - Phase 1 is done. The Laravel app, Pest, Larastan and the `dfr` script are set up.
-- Run the tests with `./vendor/bin/pest`. Run Larastan with `./vendor/bin/phpstan analyse`.
+- Run the tests with `./vendor/bin/pest --parallel`. Run Larastan with `./vendor/bin/phpstan analyse`.
 - Phase 2 is done. The core commands are in the Dfr domain in `domain/Dfr/`.
 - Phase 3 is done. The todo commands are in the Dfr domain too.
 - Phase 4 is done. All commands in the README work. Each command on a thing goes through `RunOnThing`, which checks the ID and writes the log.
@@ -34,7 +34,7 @@ After the report, update "Current status" below.
 - Phase 6 is done. The Web UI is in the Dfr domain. Valet or Herd serves it at the folder name plus `.test`, for example https://dear-future-reader.test/.
 - All phases are done.
 - Each thing shows its projects: the git repository where `init` ran, the repositories from `project:add` and the repositories of its commits. See `ThingProjects`.
-- The Web UI sidebar has two levels: the projects, then the things of the selected project. The session keeps the selected project. See `ThingList`.
+- The Web UI sidebar has two modes. Active lists the Claude Code sessions of the last 7 days, with a mark for a decision, unread or running. Projects has two levels: the projects, then the things of the selected project. The session keeps the mode and the selected project. See `ThingList` and `ListActiveSessionsInClaudeApp`.
 - The search matches words per thing and uses ripgrep through the `FindLines` contract. Without ripgrep, `FindLinesWithPhp` scans the files. The Web UI sidebar has a search box. See `SearchThings`.
 - The opt-in Claude Code hooks are the `dfr hook:*` commands. The README section "Hooks (opt-in)" shows how to add them.
 - A thing can hold files in one level of folders, like `research/facts.md`. `read:all` shows a folder only as a list, and `read FOLDER/` shows all of it. A child shows the goal of its parent, and a parent lists its children. The skill section "Split a thing" tells the agent when and how to split. See `ReadAllCommand`.

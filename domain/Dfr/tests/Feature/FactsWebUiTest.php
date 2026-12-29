@@ -8,6 +8,8 @@ use Domain\Dfr\ValueObjects\ThingsRoot;
 use Livewire\Livewire;
 
 beforeEach(function () {
+    // The sidebar starts in the Active mode. These tests are about the things.
+    $this->withSession(['dfr.mode' => 'projects']);
     // The dfr script writes to the temporary home folder. The Web UI must read the same folders.
     $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr/things"));
     $this->app->instance(FactsRoot::class, new FactsRoot("$this->home/.dfr/facts"));

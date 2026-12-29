@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Dfr\Tests;
 
+use Domain\Dfr\Actions\ListActiveSessionsInClaudeApp;
+use Domain\Dfr\Contracts\ListActiveSessions;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
@@ -21,6 +23,8 @@ abstract class DfrTestCase extends TestCase
 
         $this->home = sys_get_temp_dir().'/dfr-test-'.bin2hex(random_bytes(4));
         mkdir($this->home);
+        // The sidebar is on every page, so no test may read the real sessions of the Claude desktop app.
+        $this->app->instance(ListActiveSessions::class, new ListActiveSessionsInClaudeApp("$this->home/claude-code-sessions"));
     }
 
     protected function tearDown(): void

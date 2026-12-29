@@ -289,6 +289,19 @@
     text-transform: uppercase;
 }
 
+/* The mark of a session that waits for a decision. The edge keeps the lime dot visible on the light page. */
+.dfr-mark-decision {
+    color: var(--dfr-fill);
+    -webkit-text-stroke: 1px var(--dfr-text);
+}
+
+/* The mode that the sidebar shows. */
+.dfr-mode[aria-pressed="true"] {
+    border-color: var(--dfr-fill);
+    background-color: var(--dfr-fill);
+    color: var(--dfr-fill-text);
+}
+
 /* A .log file. Each line stays a line, and a long line wraps like the other text. */
 .dfr-log {
     white-space: pre-wrap;

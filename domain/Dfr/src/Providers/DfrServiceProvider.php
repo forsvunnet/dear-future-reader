@@ -9,6 +9,7 @@ use Domain\Dfr\Actions\FindGitRepositoryWithGit;
 use Domain\Dfr\Actions\FindLinesWithPhp;
 use Domain\Dfr\Actions\FindLinesWithRipgrep;
 use Domain\Dfr\Actions\FindTool;
+use Domain\Dfr\Actions\ListActiveSessionsInClaudeApp;
 use Domain\Dfr\Actions\LoadDfrFolder;
 use Domain\Dfr\Actions\OpenFolderInFinder;
 use Domain\Dfr\Actions\ReadGitCommitChangesWithGit;
@@ -57,6 +58,7 @@ use Domain\Dfr\Commands\WritePrependCommand;
 use Domain\Dfr\Contracts\FindGitCommit;
 use Domain\Dfr\Contracts\FindGitRepository;
 use Domain\Dfr\Contracts\FindLines;
+use Domain\Dfr\Contracts\ListActiveSessions;
 use Domain\Dfr\Contracts\OpenFolder;
 use Domain\Dfr\Contracts\ReadGitCommitChanges;
 use Domain\Dfr\Contracts\ReadGitCommitHeader;
@@ -99,9 +101,9 @@ class DfrServiceProvider extends ServiceProvider
         ));
 
         // The Claude desktop app keeps its sessions here on macOS.
-        $this->app->bind(FindDesktopSession::class, fn () => new FindDesktopSessionInClaudeApp(
-            getenv('HOME').'/Library/Application Support/Claude/claude-code-sessions',
-        ));
+        $desktopSessions = getenv('HOME').'/Library/Application Support/Claude/claude-code-sessions';
+        $this->app->bind(FindDesktopSession::class, fn () => new FindDesktopSessionInClaudeApp($desktopSessions));
+        $this->app->bind(ListActiveSessions::class, fn () => new ListActiveSessionsInClaudeApp($desktopSessions));
 
         // `php artisan serve` passes only a few env vars to the PHP server. The Web UI needs HOME to find the things, and both to find the Claude Code sessions.
         ServeCommand::$passthroughVariables[] = 'HOME';

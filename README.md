@@ -269,7 +269,14 @@ php artisan serve
 
 Then open http://localhost:8000. Run `npm run build` first if `public/build/` does not exist.
 
-- The sidebar lists the things as a tree, with the ID, the name and the time of the last command. The most recently active thing is first. A parent moves up when one of its children is active. The sidebar updates every 30 seconds.
+- The sidebar has two modes: **Active** and **Projects**. It starts in Active.
+- Active lists the Claude Code sessions that were active in the last 7 days and are not archived. The last updated session is first. Each row shows the title, the project and the time. A click opens the session in the Claude desktop app. A second link opens the thing of the session.
+- A mark shows what each session needs:
+  - `●`: the session waits for a decision. The row shows the question.
+  - `○`: unread. The turn ended after you went to another session.
+  - `▶`: Claude works on a turn. A turn that waits for a permission shows this mark too.
+- Active reads the session files of the Claude desktop app on macOS. The app does not document them, so an update of the app can break this mode.
+- Projects lists the projects. A click on a project lists its things as a tree, with the ID, the name and the time of the last command. The most recently active thing is first. A parent moves up when one of its children is active. The sidebar updates every 30 seconds.
 - Each thing in the sidebar shows its hotness as 0 to 4 stars. The hottest of all things has 4 stars. The hotness comes from the recent commands, the recent and active sessions and the Markdown files. See `ThingHeat`.
 - The sidebar shows the folder names of the projects of each thing.
 - The **Facts** button at the top of the sidebar opens the list of all shared facts. The page of a fact shows its tags and its body as Markdown. The Web UI does not change facts.

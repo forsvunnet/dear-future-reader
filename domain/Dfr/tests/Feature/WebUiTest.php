@@ -18,6 +18,8 @@ use Livewire\Livewire;
 use Symfony\Component\Process\Process;
 
 beforeEach(function () {
+    // The sidebar starts in the Active mode. These tests are about the things.
+    $this->withSession(['dfr.mode' => 'projects']);
     // The dfr script reads the things from the temporary home folder. The Web UI must read the same folder.
     $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr/things"));
     $this->app->instance(FactsRoot::class, new FactsRoot("$this->home/.dfr/facts"));

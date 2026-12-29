@@ -14,6 +14,8 @@ use Domain\Dfr\ValueObjects\ThingsRoot;
 use Livewire\Livewire;
 
 beforeEach(function () {
+    // The sidebar starts in the Active mode. These tests are about the things.
+    $this->withSession(['dfr.mode' => 'projects']);
     $this->app->instance(ThingsRoot::class, new ThingsRoot("$this->home/.dfr/things"));
     $this->app->instance(FactsRoot::class, new FactsRoot("$this->home/.dfr/facts"));
     $this->app->instance(QmdEmbedFiles::class, new QmdEmbedFiles("$this->home/embed.pid", "$this->home/embed.log"));
