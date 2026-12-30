@@ -71,10 +71,13 @@
                 @foreach ($sessions as $session)
                     @php($time = \Illuminate\Support\Carbon::createFromTimestamp($session->lastUpdated))
                     @php($thing = $sessionThings[$session->id])
+                    @php($appLink = 'claude://code/continue?session='.$session->desktopId)
+                    {{-- Keep this out of the tag. Livewire puts its @if comments inside a tag that has "->" between quotes. --}}
+                    @php($href = $thing === null ? $appLink : route('dfr.thing', $thing))
                     <li class="dfr-line border-b" wire:key="session-{{ $session->id }}">
                         {{-- A session with no thing has no page here, so its row opens the Claude app. --}}
                         <a
-                            href="{{ $thing === null ? "claude://code/continue?session=$session->desktopId" : route('dfr.thing', $thing) }}"
+                            href="{{ $href }}"
                             @if ($thing === null) title="Open in the Claude app" @endif
                             @if ($thing !== null && $thing === $current) aria-current="page" @endif
                             class="dfr-sidebar-link flex gap-2 px-4 pt-2"
@@ -104,7 +107,7 @@
                         </a>
                         <div class="dfr-muted pr-4 pb-2 pl-9">
                             @if ($thing !== null)
-                                {{ $thing }} · <a href="claude://code/continue?session={{ $session->desktopId }}">Open in app</a>
+                                {{ $thing }} · <a href="{{ $appLink }}">Open in app</a>
                             @endif
                         </div>
                     </li>

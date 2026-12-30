@@ -101,9 +101,12 @@ it('opens the thing of an active session, or the app when the session has no thi
     writeAppSession($this->home, 'waits', ['postTurnSummary' => ['needs_action' => 'Shall I <push>?']]);
     writeAppSession($this->home, 'no-thing', ['lastActivityAt' => minutesAgo(30)]);
 
-    $this->get('/')
+    $response = $this->get('/')
         ->assertOk()
         ->assertSeeInOrder(["/things/$id\"", 'Needs a decision', 'waits', 'shop', 'Shall I &lt;push&gt;?', 'claude://code/continue?session=local_waits', 'Open in app', 'claude://code/continue?session=local_no-thing', 'no-thing'], false);
+
+    // Livewire puts comments around an @if. A comment inside a tag ends the tag too early, and the attributes show as text.
+    expect($response->getContent())->not->toMatch('/<a\s[^>]*<!--/');
 });
 
 it('switches between the active sessions and the projects, and keeps the choice', function () {
