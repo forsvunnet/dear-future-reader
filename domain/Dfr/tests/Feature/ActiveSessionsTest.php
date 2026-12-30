@@ -94,7 +94,7 @@ it('marks a session as unread when the person went to another session before the
         ->and($sessions['other']->mark)->toBe(SessionMark::None);
 });
 
-it('shows the active sessions first in the sidebar, with the question, the project and the thing', function () {
+it('opens the thing of an active session, or the app when the session has no thing', function () {
     $id = $this->init('Gift cards');
     @mkdir("$this->home/.dfr/things/.sessions", 0777, true);
     file_put_contents("$this->home/.dfr/things/.sessions/cli-waits.json", json_encode(['thing' => $id]));
@@ -103,7 +103,7 @@ it('shows the active sessions first in the sidebar, with the question, the proje
 
     $this->get('/')
         ->assertOk()
-        ->assertSeeInOrder(['claude://code/continue?session=local_waits', 'Needs a decision', 'waits', 'shop', 'Shall I &lt;push&gt;?', "/things/$id", 'session=local_no-thing'], false);
+        ->assertSeeInOrder(["/things/$id\"", 'Needs a decision', 'waits', 'shop', 'Shall I &lt;push&gt;?', 'claude://code/continue?session=local_waits', 'Open in app', 'claude://code/continue?session=local_no-thing', 'no-thing'], false);
 });
 
 it('switches between the active sessions and the projects, and keeps the choice', function () {

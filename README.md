@@ -270,7 +270,7 @@ php artisan serve
 Then open http://localhost:8000. Run `npm run build` first if `public/build/` does not exist.
 
 - The sidebar has two modes: **Active** and **Projects**. It starts in Active.
-- Active lists the Claude Code sessions that were active in the last 7 days and are not archived. The last updated session is first. Each row shows the title, the project and the time. A click opens the session in the Claude desktop app. A second link opens the thing of the session.
+- Active lists the Claude Code sessions that were active in the last 7 days and are not archived. The last updated session is first. Each row shows the title, the project and the time. A click opens the thing of the session. **Open in app** opens the session in the Claude desktop app. A session with no thing opens in the app on a click.
 - A mark shows what each session needs:
   - `●`: the session waits for a decision. The row shows the question.
   - `○`: unread. The turn ended after you went to another session.

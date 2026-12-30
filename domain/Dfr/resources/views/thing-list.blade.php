@@ -72,10 +72,11 @@
                     @php($time = \Illuminate\Support\Carbon::createFromTimestamp($session->lastUpdated))
                     @php($thing = $sessionThings[$session->id])
                     <li class="dfr-line border-b" wire:key="session-{{ $session->id }}">
+                        {{-- A session with no thing has no page here, so its row opens the Claude app. --}}
                         <a
-                            href="claude://code/continue?session={{ $session->desktopId }}"
-                            title="Open in the Claude app"
-                            @if ($thing !== null && $thing === $current) aria-current="true" @endif
+                            href="{{ $thing === null ? "claude://code/continue?session=$session->desktopId" : route('dfr.thing', $thing) }}"
+                            @if ($thing === null) title="Open in the Claude app" @endif
+                            @if ($thing !== null && $thing === $current) aria-current="page" @endif
                             class="dfr-sidebar-link flex gap-2 px-4 pt-2"
                         >
                             <span class="w-3 shrink-0">
@@ -103,7 +104,7 @@
                         </a>
                         <div class="dfr-muted pr-4 pb-2 pl-9">
                             @if ($thing !== null)
-                                <a href="{{ route('dfr.thing', $thing) }}">{{ $thing }}</a>
+                                {{ $thing }} · <a href="claude://code/continue?session={{ $session->desktopId }}">Open in app</a>
                             @endif
                         </div>
                     </li>
