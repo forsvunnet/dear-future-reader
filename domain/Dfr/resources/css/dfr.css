@@ -25,6 +25,10 @@
     --dfr-fill: #C6F26B;
     --dfr-fill-hover: #D4F68A;
     --dfr-fill-text: #121212;
+    /* The LEDs of a session mark. The lime is darker than --dfr-fill, so it is visible on the light page. */
+    --dfr-led: #444444;
+    --dfr-led-decision: #5C9200;
+    --dfr-led-off: #DCDCDC;
     --dfr-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     --dfr-font-size: 12px;
     --dfr-leading: 1.5;
@@ -42,6 +46,9 @@
         --dfr-muted: #9F9F9F;
         --dfr-line: #333333;
         --dfr-focus: #4EA8F0;
+        --dfr-led: #DCDCDC;
+        --dfr-led-decision: #C6F26B;
+        --dfr-led-off: #2B2B2B;
         --dfr-danger: oklch(70.4% 0.191 22.216);
         --dfr-add: oklch(30% 0.06 145);
         --dfr-del: oklch(30% 0.06 25);
@@ -289,10 +296,106 @@
     text-transform: uppercase;
 }
 
-/* The mark of a session that waits for a decision. The edge keeps the lime dot visible on the light page. */
-.dfr-mark-decision {
-    color: var(--dfr-fill);
-    -webkit-text-stroke: 1px var(--dfr-text);
+/*
+  The mark of a session: a 3x3 grid of LEDs. Each <i> is one LED, in reading order.
+  The square of the <i> is the LED that is off. Its ::before is the light on top.
+  Only a decision has a colour and a strong motion, so it stands out from the other marks.
+*/
+.dfr-leds {
+    display: grid;
+    flex-shrink: 0;
+    align-self: flex-start;
+    grid-template-columns: repeat(3, 3px);
+    grid-auto-rows: 3px;
+    gap: 1px;
+    /* Centers the 11px grid on the first line of text. */
+    margin-top: 3px;
+    /* The LEDs are backgrounds, and a forced colour mode removes those. */
+    forced-color-adjust: none;
+}
+
+.dfr-leds i {
+    background-color: var(--dfr-led-off);
+}
+
+.dfr-leds i::before {
+    display: block;
+    height: 100%;
+    background-color: var(--dfr-led);
+    opacity: 0;
+    content: "";
+}
+
+/* Decision: two beats, then a rest. The plus shape is brighter than the corners. */
+.dfr-leds-decision i {
+    --rest: 0.08;
+    --beat: 0.68;
+}
+
+.dfr-leds-decision i:is(:nth-child(even), :nth-child(5)) {
+    --rest: 0.35;
+    --beat: 1;
+}
+
+.dfr-leds-decision i::before {
+    background-color: var(--dfr-led-decision);
+    animation: dfr-led-heartbeat 1.5s linear infinite;
+}
+
+@keyframes dfr-led-heartbeat {
+    0%, 20% { opacity: var(--beat); }
+    19.9%, 60%, 100% { opacity: var(--rest); }
+}
+
+/* Unread: the corners swell slowly. */
+.dfr-leds-unread i:is(:nth-child(1), :nth-child(3), :nth-child(7), :nth-child(9))::before {
+    opacity: 0.8;
+    animation: dfr-led-swell 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes dfr-led-swell {
+    from { opacity: 0.45; }
+    to { opacity: 0.85; }
+}
+
+/* Running: a light with a tail goes around the edge. --step is the place of the LED on the way around. */
+.dfr-leds-running i:not(:nth-child(5))::before {
+    animation: dfr-led-orbit 1.4s linear infinite;
+    animation-delay: calc((var(--step) - 8) * 0.175s);
+}
+
+.dfr-leds-running i:nth-child(1) { --step: 0; }
+.dfr-leds-running i:nth-child(2) { --step: 1; }
+.dfr-leds-running i:nth-child(3) { --step: 2; }
+.dfr-leds-running i:nth-child(6) { --step: 3; }
+.dfr-leds-running i:nth-child(9) { --step: 4; }
+.dfr-leds-running i:nth-child(8) { --step: 5; }
+.dfr-leds-running i:nth-child(7) { --step: 6; }
+.dfr-leds-running i:nth-child(4) { --step: 7; }
+
+@keyframes dfr-led-orbit {
+    0% { opacity: 1; }
+    60%, 100% { opacity: 0; }
+}
+
+/* Idle: only the center has a weak light. */
+.dfr-leds-idle i:nth-child(5)::before {
+    opacity: 0.25;
+}
+
+/* Without motion each state still has its own shape: full, corners, arrow and center. */
+@media (prefers-reduced-motion: reduce) {
+    .dfr-leds i::before {
+        animation: none !important;
+    }
+
+    .dfr-leds-decision i::before {
+        opacity: 1;
+    }
+
+    .dfr-leds-running i:is(:nth-child(1), :nth-child(4), :nth-child(5), :nth-child(7))::before {
+        opacity: 0.8;
+    }
 }
 
 /* The mode that the sidebar shows. */

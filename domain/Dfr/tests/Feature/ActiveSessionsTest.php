@@ -129,3 +129,17 @@ it('switches between the active sessions and the projects, and keeps the choice'
 it('says so when there are no active sessions', function () {
     Livewire::test(ThingList::class)->assertSee('No session was active in the last 7 days.');
 });
+
+it('shows the state of each active session as a named grid of 9 LEDs', function () {
+    writeAppSession($this->home, 'waits', ['lastActivityAt' => minutesAgo(1), 'postTurnSummary' => ['needs_action' => 'Shall I push?']]);
+    writeAppSession($this->home, 'left', ['lastActivityAt' => minutesAgo(2), 'lastFocusedAt' => minutesAgo(11), 'lastTurnEdgeAt' => minutesAgo(5)]);
+    writeAppSession($this->home, 'works', ['lastActivityAt' => minutesAgo(3), 'lastFocusedAt' => minutesAgo(8), 'turnOpenAt' => minutesAgo(3)]);
+    writeAppSession($this->home, 'rests', ['lastActivityAt' => minutesAgo(4), 'lastFocusedAt' => minutesAgo(7), 'lastTurnEdgeAt' => minutesAgo(6)]);
+
+    $html = $this->get('/')->assertOk()->getContent();
+    preg_match_all('~<span role="img" aria-label="([^"]+)" title="[^"]+" class="dfr-leds dfr-leds-(\w+)">((?:<i></i>)+)</span>~', $html, $marks);
+
+    expect($marks[1])->toBe(['Needs a decision', 'Unread', 'Running', 'Idle'])
+        ->and($marks[2])->toBe(['decision', 'unread', 'running', 'idle'])
+        ->and(array_unique($marks[3]))->toBe([str_repeat('<i></i>', 9)]);
+});

@@ -74,6 +74,12 @@
                     @php($appLink = 'claude://code/continue?session='.$session->desktopId)
                     {{-- Keep this out of the tag. Livewire puts its @if comments inside a tag that has "->" between quotes. --}}
                     @php($href = $thing === null ? $appLink : route('dfr.thing', $thing))
+                    @php([$leds, $label] = match ($session->mark) {
+                        \Domain\Dfr\Enums\SessionMark::Decision => ['decision', 'Needs a decision'],
+                        \Domain\Dfr\Enums\SessionMark::Unread => ['unread', 'Unread'],
+                        \Domain\Dfr\Enums\SessionMark::Running => ['running', 'Running'],
+                        \Domain\Dfr\Enums\SessionMark::None => ['idle', 'Idle'],
+                    })
                     <li class="dfr-line border-b" wire:key="session-{{ $session->id }}">
                         {{-- A session with no thing has no page here, so its row opens the Claude app. --}}
                         <a
@@ -82,19 +88,7 @@
                             @if ($thing !== null && $thing === $current) aria-current="page" @endif
                             class="dfr-sidebar-link flex gap-2 px-4 pt-2"
                         >
-                            <span class="w-3 shrink-0">
-                                @switch ($session->mark)
-                                    @case (\Domain\Dfr\Enums\SessionMark::Decision)
-                                        <span role="img" aria-label="Needs a decision" title="Needs a decision" class="dfr-mark-decision">●</span>
-                                        @break
-                                    @case (\Domain\Dfr\Enums\SessionMark::Unread)
-                                        <span role="img" aria-label="Unread" title="Unread">○</span>
-                                        @break
-                                    @case (\Domain\Dfr\Enums\SessionMark::Running)
-                                        <span role="img" aria-label="Running" title="Running" class="dfr-muted">▶</span>
-                                        @break
-                                @endswitch
-                            </span>
+                            <span role="img" aria-label="{{ $label }}" title="{{ $label }}" class="dfr-leds dfr-leds-{{ $leds }}">{!! str_repeat('<i></i>', 9) !!}</span>
                             <span class="min-w-0 flex-1">
                                 <span class="block break-words">{{ $session->title }}</span>
                                 <span class="dfr-muted block">
